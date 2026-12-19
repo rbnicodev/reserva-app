@@ -203,6 +203,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/oauth/proveedores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Proveedores O Auth */
+        get: operations["proveedoresOAuth"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/password": {
         parameters: {
             query?: never;
@@ -1856,6 +1873,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseListString: {
+            success: boolean;
+            data?: string[];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseListTurnoMesaResponse: {
             success: boolean;
             data?: components["schemas"]["TurnoMesaResponse"][];
@@ -3130,6 +3154,35 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseLoginUrlResponse"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    proveedoresOAuth: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListString"];
                 };
             };
             /** @description Error. El campo error trae el código estable (ver docs/API.md) */
