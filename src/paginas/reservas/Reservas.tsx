@@ -1,0 +1,365 @@
+import { useMemo, useRef, useState } from 'react'
+import { Navigate } from 'react-router'
+import { CalendarCheck2, CalendarPlus, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
+import { useAuth } from '../../auth/AuthProvider'
+import { P } from '../../auth/permisos'
+import { ErrorApi } from '../../api/cliente'
+import { Cabecera } from '../../componentes/Cabecera'
+import { Hoja } from '../../componentes/Hoja'
+import { Patron } from '../../componentes/marca'
+import { Aviso, Boton, Cargando, Tarjeta } from '../../componentes/ui'
+import {
+  celdasDelMes, cuandoEs, deDia, diaSemanaCorto, fechaLarga, hoy, inicioDeMes, mesCorto, nombreMes, type Dia,
+} from '../../lib/fechas'
+import { useCancelar, useMisProximas, useReservar, useReservasDelMes, type ReservaDia } from './api'
+
+const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
+
+export function Reservas() {
+  const { yo, tiene } = useAuth()
+  const [mes, setMes] = useState(() => inicioDeMes(hoy()))
+  const [seleccionado, setSeleccionado] = useState<Dia>()
+  const [notificacion, setNotificacion] = useState<string>()
+
+  if (!tiene(P.RESERVAS_LISTAR, P.RESERVAS_CREAR)) return <Navigate to="/" replace />
+
+  function notificar(texto: string) {
+    setNotificacion(texto)
+    window.setTimeout(() => setNotificacion((t) => (t === texto ? undefined : t)), 2800)
+  }
+
+  return (
+    <>
+      <Cabecera titulo="Reservas" />
+      <main className="mx-auto max-w-lg space-y-6 px-5 pb-8">
+        <Calendario mes={mes} setMes={setMes} miId={yo?.usuario_id} alElegir={setSeleccionado} />
+        <MisProximas alElegir={(d) => { setMes(inicioDeMes(d)); setSeleccionado(d) }} />
+      </main>
+
+      <HojaDia
+        dia={seleccionado}
+        mes={mes}
+        alCerrar={() => setSeleccionado(undefined)}
+        alTerminar={(texto) => {
+          setSeleccionado(undefined)
+          notificar(texto)
+        }}
+      />
+
+      {notificacion && (
+        <div
+          role="status"
+          className="fixed inset-x-5 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-sm
+            animate-entrar items-center gap-3 rounded-2xl bg-tinta-900 px-4 py-3.5 text-[15px] font-semibold text-papel-50 shadow-flotante"
+        >
+          <CalendarCheck2 className="size-5 shrink-0 text-azafran-300" aria-hidden />
+          {notificacion}
+        </div>
+      )}
+    </>
+  )
+}
+
+function Calendario({ mes, setMes, miId, alElegir }: {
+  mes: Dia
+  setMes: (m: Dia) => void
+  miId?: number
+  alElegir: (d: Dia) => void
+}) {
+  const { data: reservas, isLoading, isError, refetch } = useReservasDelMes(mes)
+  const porDia = useMemo(() => new Map((reservas ?? []).map((r) => [r.fechaReserva, r])), [reservas])
+  const hoyDia = hoy()
+  const mesActual = inicioDeMes(hoyDia)
+  const toque = useRef<number | null>(null)
+
+  // Deslizar a izquierda o derecha cambia de mes
+  function finToque(x: number) {
+    if (toque.current === null) return
+    const dx = x - toque.current
+    toque.current = null
+    if (Math.abs(dx) < 50) return
+    if (dx < 0) setMes(inicioDeMes(mes, 1))
+    else if (mes > mesActual) setMes(inicioDeMes(mes, -1))
+  }
+
+  return (
+    <Tarjeta className="overflow-hidden">
+      <div className="relative isolate flex items-center justify-between overflow-hidden bg-tinta-900 px-2 py-2 text-papel-100">
+        <Patron className="text-azafran-300 opacity-[0.08]" tamano={40} />
+        <button
+          type="button"
+          aria-label="Mes anterior"
+          disabled={mes <= mesActual}
+          onClick={() => setMes(inicioDeMes(mes, -1))}
+          className="grid size-11 place-items-center rounded-full active:bg-papel-100/10 disabled:opacity-25"
+        >
+          <ChevronLeft className="size-5" aria-hidden />
+        </button>
+        <h2 aria-live="polite" className="text-[19px] font-semibold">{nombreMes(mes)}</h2>
+        <button
+          type="button"
+          aria-label="Mes siguiente"
+          onClick={() => setMes(inicioDeMes(mes, 1))}
+          className="grid size-11 place-items-center rounded-full active:bg-papel-100/10"
+        >
+          <ChevronRight className="size-5" aria-hidden />
+        </button>
+      </div>
+
+      <div
+        className="px-3 pt-3 pb-4"
+        onTouchStart={(e) => (toque.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => finToque(e.changedTouches[0].clientX)}
+      >
+        <div aria-hidden className="mb-1 grid grid-cols-7 text-center text-[12px] font-bold text-tinta-400">
+          {DIAS_SEMANA.map((d) => <span key={d} className="py-1">{d}</span>)}
+        </div>
+        {isError ? (
+          <div className="p-3">
+            <Aviso>
+              No se han podido cargar las reservas.{' '}
+              <button type="button" className="font-semibold underline" onClick={() => refetch()}>Reintentar</button>
+            </Aviso>
+          </div>
+        ) : (
+          <div role="grid" aria-busy={isLoading} className={`grid grid-cols-7 gap-1 transition-opacity ${isLoading ? 'opacity-40' : ''}`}>
+            {celdasDelMes(mes).map((dia, i) =>
+              dia === null ? (
+                <span key={`h${i}`} />
+              ) : (
+                <CeldaDia key={dia} dia={dia} reserva={porDia.get(dia)} miId={miId} hoyDia={hoyDia} alElegir={alElegir} />
+              ),
+            )}
+          </div>
+        )}
+        <Leyenda />
+      </div>
+    </Tarjeta>
+  )
+}
+
+function CeldaDia({ dia, reserva, miId, hoyDia, alElegir }: {
+  dia: Dia
+  reserva?: ReservaDia
+  miId?: number
+  hoyDia: Dia
+  alElegir: (d: Dia) => void
+}) {
+  const pasado = dia < hoyDia
+  const mia = reserva && reserva.usuarioId === miId
+  const ocupado = reserva && !mia
+  const numero = deDia(dia).getDate()
+  const etiqueta = `${fechaLarga(dia)}${mia ? ', reservado por ti' : ocupado ? `, reservado por ${reserva.usuarioNombre}` : pasado ? '' : ', libre'}`
+
+  return (
+    <button
+      type="button"
+      role="gridcell"
+      aria-label={etiqueta}
+      disabled={pasado && !reserva}
+      onClick={() => alElegir(dia)}
+      className={`relative grid aspect-square place-items-center rounded-2xl text-[16px] font-semibold transition-transform active:scale-90
+        ${mia ? 'bg-azafran-400 text-tinta-900 shadow-[0_4px_10px_-4px_rgb(183_124_18/0.7)]' : ''}
+        ${ocupado ? 'bg-tinta-900 text-papel-100' : ''}
+        ${!reserva && !pasado ? 'text-tinta-900 active:bg-tinta-900/5' : ''}
+        ${pasado ? 'opacity-35' : ''}
+        ${dia === hoyDia ? 'ring-2 ring-azafran-500 ring-inset' : ''}`}
+    >
+      {numero}
+      {ocupado && (
+        <span aria-hidden className="absolute bottom-1.5 max-w-[80%] truncate text-[9px] leading-none font-bold text-azafran-300">
+          {iniciales(reserva.usuarioNombre)}
+        </span>
+      )}
+    </button>
+  )
+}
+
+function Leyenda() {
+  const elementos = [
+    { clase: 'bg-azafran-400', texto: 'Tuyo' },
+    { clase: 'bg-tinta-900', texto: 'Ocupado' },
+    { clase: 'bg-papel-50 ring-1 ring-inset ring-tinta-900/20', texto: 'Libre' },
+  ]
+  return (
+    <ul className="mt-4 flex justify-center gap-5 text-[13px] text-tinta-600">
+      {elementos.map((e) => (
+        <li key={e.texto} className="flex items-center gap-1.5">
+          <span aria-hidden className={`size-3.5 rounded-md ${e.clase}`} />
+          {e.texto}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function MisProximas({ alElegir }: { alElegir: (d: Dia) => void }) {
+  const { yo } = useAuth()
+  const { data, isLoading } = useMisProximas(yo?.usuario_id)
+
+  return (
+    <section>
+      <h2 className="mb-3 px-1 font-sans text-[12px] font-bold tracking-[0.14em] text-tinta-500 uppercase">Tus próximos días</h2>
+      {isLoading ? (
+        <Cargando />
+      ) : !data?.length ? (
+        <Tarjeta className="flex items-center gap-4 p-5 text-tinta-600">
+          <CalendarPlus className="size-6 shrink-0 text-tinta-400" aria-hidden />
+          <p className="text-[15px] leading-snug">No tienes días reservados. Toca un día libre del calendario para reservarlo.</p>
+        </Tarjeta>
+      ) : (
+        <ul className="space-y-2.5">
+          {data.map((r) => (
+            <li key={r.id}>
+              <button
+                type="button"
+                onClick={() => alElegir(r.fechaReserva)}
+                className="flex w-full items-center gap-4 rounded-3xl bg-papel-50 p-3 pr-4 text-left shadow-tarjeta active:scale-[0.99]"
+              >
+                <span className="grid w-14 shrink-0 place-items-center rounded-2xl bg-azafran-400 py-2 text-tinta-900">
+                  <span className="text-[11px] font-bold uppercase">{diaSemanaCorto(r.fechaReserva)}</span>
+                  <span className="font-display text-[24px] leading-none font-semibold">{deDia(r.fechaReserva).getDate()}</span>
+                  <span className="text-[11px] font-bold uppercase">{mesCorto(r.fechaReserva)}</span>
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-semibold">{r.descripcion || 'Día reservado'}</span>
+                  <span className="block truncate text-[14px] text-tinta-500">{fechaLarga(r.fechaReserva)}</span>
+                </span>
+                {cuandoEs(r.fechaReserva) && (
+                  <span className="shrink-0 rounded-full bg-tinta-900 px-2.5 py-1 text-[11px] font-bold text-azafran-300">
+                    {cuandoEs(r.fechaReserva)}
+                  </span>
+                )}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+function HojaDia({ dia, mes, alCerrar, alTerminar }: {
+  dia?: Dia
+  mes: Dia
+  alCerrar: () => void
+  alTerminar: (texto: string) => void
+}) {
+  const { yo, tiene } = useAuth()
+  const { data: reservas } = useReservasDelMes(dia ? inicioDeMes(dia) : mes)
+  const reserva = dia ? reservas?.find((r) => r.fechaReserva === dia) : undefined
+  const reservar = useReservar()
+  const cancelar = useCancelar()
+  const [descripcion, setDescripcion] = useState('')
+  const [confirmando, setConfirmando] = useState(false)
+  const pasado = dia !== undefined && dia < hoy()
+  const mia = reserva?.usuarioId === yo?.usuario_id
+  const gestiona = tiene(P.RESERVAS_EDITAR)
+  const error = reservar.error ?? cancelar.error
+
+  function cerrar() {
+    setDescripcion('')
+    setConfirmando(false)
+    reservar.reset()
+    cancelar.reset()
+    alCerrar()
+  }
+
+  return (
+    <Hoja abierta={dia !== undefined} alCerrar={cerrar} titulo={dia ? fechaLarga(dia) : ''}>
+      {dia && (
+        <div className="space-y-4">
+          {error && <Aviso>{error instanceof ErrorApi ? error.message : 'Algo ha ido mal.'}</Aviso>}
+
+          {reserva ? (
+            <>
+              <div className="flex items-center gap-3.5 rounded-2xl bg-papel-50 p-4">
+                <span
+                  className={`grid size-11 shrink-0 place-items-center rounded-xl font-display font-semibold
+                    ${mia ? 'bg-azafran-400 text-tinta-900' : 'bg-tinta-900 text-azafran-300'}`}
+                >
+                  {iniciales(reserva.usuarioNombre)}
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold">{mia ? 'Reservado por ti' : `Reservado por ${reserva.usuarioNombre}`}</p>
+                  {reserva.descripcion && <p className="text-[14px] text-tinta-600">{reserva.descripcion}</p>}
+                </div>
+              </div>
+
+              {!pasado && (mia || gestiona) && tiene(P.RESERVAS_CANCELAR) &&
+                (confirmando ? (
+                  <div className="space-y-3 rounded-2xl bg-alhena-50 p-4">
+                    <p className="text-[15px] text-alhena-600">
+                      {mia ? 'El día quedará libre para otros socios.' : `Se cancelará la reserva de ${reserva.usuarioNombre}.`}
+                    </p>
+                    <div className="grid grid-cols-2 gap-3">
+                      <Boton variante="secundario" onClick={() => setConfirmando(false)}>Mantener</Boton>
+                      <Boton
+                        variante="peligro"
+                        cargando={cancelar.isPending}
+                        onClick={() => cancelar.mutate(reserva.id!, { onSuccess: () => alTerminar('Reserva cancelada') })}
+                      >
+                        Cancelar día
+                      </Boton>
+                    </div>
+                  </div>
+                ) : (
+                  <Boton
+                    variante="secundario"
+                    bloque
+                    className="!text-alhena-600"
+                    icono={<Trash2 className="size-5" aria-hidden />}
+                    onClick={() => setConfirmando(true)}
+                  >
+                    Cancelar reserva
+                  </Boton>
+                ))}
+            </>
+          ) : pasado ? (
+            <p className="text-tinta-500">Este día ya ha pasado.</p>
+          ) : tiene(P.RESERVAS_CREAR) ? (
+            <form
+              className="space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault()
+                reservar.mutate(
+                  { fecha: dia, descripcion: descripcion.trim() },
+                  { onSuccess: () => alTerminar('¡Día reservado!') },
+                )
+              }}
+            >
+              <p className="text-tinta-600">El día está libre. Al reservarlo, el local queda para ti.</p>
+              <div>
+                <label htmlFor="descripcion" className="mb-1.5 block text-[13px] font-semibold text-tinta-700">
+                  Motivo <span className="font-normal text-tinta-400">(opcional)</span>
+                </label>
+                <input
+                  id="descripcion"
+                  value={descripcion}
+                  onChange={(e) => setDescripcion(e.target.value)}
+                  maxLength={200}
+                  placeholder="Cumpleaños, comida familiar…"
+                  className="block h-13 w-full rounded-2xl border-0 bg-papel-50 px-4 ring-1 ring-tinta-900/12 ring-inset
+                    placeholder:text-tinta-400 focus:ring-2 focus:ring-azafran-500 focus:outline-none"
+                />
+              </div>
+              <Boton type="submit" bloque cargando={reservar.isPending} icono={<CalendarPlus className="size-5" aria-hidden />}>
+                Reservar este día
+              </Boton>
+            </form>
+          ) : (
+            <p className="text-tinta-500">Día libre.</p>
+          )}
+        </div>
+      )}
+    </Hoja>
+  )
+}
+
+function iniciales(nombre?: string) {
+  return (nombre ?? '?')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join('')
+}
