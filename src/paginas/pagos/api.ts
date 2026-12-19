@@ -284,3 +284,24 @@ export function useArchivo(id?: number) {
     },
   })
 }
+
+export type FormatoExportacion = 'xlsx' | 'pdf'
+
+/** Contabilidad del periodo generada por el servidor (Excel o PDF) como archivo listo para guardar o compartir. */
+export async function exportarContabilidad(formato: FormatoExportacion, desde: string, hasta: string): Promise<File> {
+  const parametros = new URLSearchParams({ formato, desde, hasta })
+  let respuesta: Response
+  try {
+    respuesta = await fetchConSesion(new Request(`${BASE}/api/tesoreria/exportar?${parametros}`))
+  } catch {
+    throw new ErrorApi(0, 'SIN_CONEXION', 'No hay conexión con el servidor. Inténtalo de nuevo.')
+  }
+  if (!respuesta.ok) {
+    const cuerpo = await respuesta.json().catch(() => ({}))
+    throw new ErrorApi(respuesta.status, cuerpo.error ?? 'ERROR', cuerpo.message ?? 'No se ha podido generar el archivo.')
+  }
+  const nombre = /filename="([^"]+)"/.exec(respuesta.headers.get('Content-Disposition') ?? '')?.[1]
+    ?? `contabilidad-${desde}-a-${hasta}.${formato}`
+  const blob = await respuesta.blob()
+  return new File([blob], nombre, { type: blob.type })
+}

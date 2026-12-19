@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
-import { BookOpen, ChevronLeft, ChevronRight, Clock, Plus, Settings2, UsersRound, Wallet } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, Clock, FileDown, Plus, Settings2, UsersRound, Wallet } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
 import { Cabecera } from '../../componentes/Cabecera'
@@ -85,6 +85,7 @@ export function Tesoreria() {
         <Tarjeta className="divide-y divide-tinta-900/6 overflow-hidden">
           <FilaEnlace a="/pagos/libro" icono={<BookOpen className="size-5" />} titulo="Libro de movimientos" detalle="Todo lo apuntado, con filtros" />
           <FilaEnlace a="/pagos/socios" icono={<UsersRound className="size-5" />} titulo="Socios" detalle="Quién debe y cuánto" />
+          <FilaEnlace a="/pagos/exportar" icono={<FileDown className="size-5" />} titulo="Exportar contabilidad" detalle="Excel o PDF para la gestoría" />
           <FilaEnlace a="/pagos/ajustes" icono={<Settings2 className="size-5" />} titulo="Cuota, cuentas y categorías" />
         </Tarjeta>
       </main>
