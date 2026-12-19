@@ -34,6 +34,7 @@ export function Reservas() {
       <main className="mx-auto max-w-lg space-y-6 px-5 pb-8">
         <Calendario mes={mes} setMes={setMes} miId={yo?.usuario_id} alElegir={setSeleccionado} />
         <MisProximas alElegir={(d) => { setMes(inicioDeMes(d)); setSeleccionado(d) }} />
+        <ReservasDelMes mes={mes} miId={yo?.usuario_id} alElegir={setSeleccionado} />
       </main>
 
       <HojaDia
@@ -162,7 +163,7 @@ function CeldaDia({ dia, reserva, miId, hoyDia, alElegir }: {
         ${mia ? 'bg-azafran-400 text-tinta-900 shadow-[0_4px_10px_-4px_rgb(183_124_18/0.7)]' : ''}
         ${ocupado ? 'bg-tinta-900 text-papel-100' : ''}
         ${!reserva && !pasado ? 'text-tinta-900 active:bg-tinta-900/5' : ''}
-        ${pasado ? 'opacity-35' : ''}
+        ${pasado ? (reserva ? 'opacity-55' : 'opacity-35') : ''}
         ${dia === hoyDia ? 'ring-2 ring-azafran-500 ring-inset' : ''}`}
     >
       {numero}
@@ -190,6 +191,62 @@ function Leyenda() {
         </li>
       ))}
     </ul>
+  )
+}
+
+/**
+ * Todas las reservas del mes con el nombre de quien tiene el local, pasadas incluidas:
+ * en un local entre amigos interesa saber quién estará y quién lo usó cada día.
+ */
+function ReservasDelMes({ mes, miId, alElegir }: { mes: Dia; miId?: number; alElegir: (d: Dia) => void }) {
+  const { data } = useReservasDelMes(mes)
+  const hoyDia = hoy()
+  if (!data) return null
+
+  return (
+    <section>
+      <h2 className="mb-3 px-1 font-sans text-[12px] font-bold tracking-[0.14em] text-tinta-500 uppercase">
+        Quién tiene el local · {nombreMes(mes).split(' ')[0]}
+      </h2>
+      {data.length === 0 ? (
+        <p className="px-1 text-[15px] text-tinta-500">Nadie ha reservado este mes.</p>
+      ) : (
+        <Tarjeta className="divide-y divide-tinta-900/6 overflow-hidden">
+          {data.map((r) => {
+            const pasado = r.fechaReserva < hoyDia
+            const mia = r.usuarioId === miId
+            return (
+              <button
+                key={r.id}
+                type="button"
+                onClick={() => alElegir(r.fechaReserva)}
+                className="flex min-h-16 w-full items-center gap-3.5 px-4 py-3 text-left active:bg-tinta-900/4"
+              >
+                <span className={`w-10 shrink-0 text-center ${pasado ? 'text-tinta-400' : 'text-tinta-900'}`}>
+                  <span className="block text-[11px] font-bold uppercase">{diaSemanaCorto(r.fechaReserva)}</span>
+                  <span className="block font-display text-[22px] leading-none font-semibold">
+                    {deDia(r.fechaReserva).getDate()}
+                  </span>
+                </span>
+                <span
+                  className={`grid size-10 shrink-0 place-items-center rounded-xl font-display text-[15px] font-semibold
+                    ${mia ? 'bg-azafran-400 text-tinta-900' : 'bg-tinta-900 text-azafran-300'} ${pasado ? 'opacity-50' : ''}`}
+                >
+                  {iniciales(r.usuarioNombre)}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={`block truncate font-semibold ${pasado ? 'text-tinta-500' : ''}`}>
+                    {mia ? `${r.usuarioNombre} (tú)` : r.usuarioNombre}
+                  </span>
+                  {r.descripcion && <span className="block truncate text-[14px] text-tinta-500">{r.descripcion}</span>}
+                </span>
+                {pasado && <span className="shrink-0 text-[12px] font-semibold text-tinta-400">Pasado</span>}
+              </button>
+            )
+          })}
+        </Tarjeta>
+      )}
+    </section>
   )
 }
 
