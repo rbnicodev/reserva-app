@@ -1571,6 +1571,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/users/{id}/enlace-acceso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reenviar Enlace
+         * @description **Seguridad:** requiere alguno de estos permisos: `users.crear`, `users.editar` (el usuario god pasa siempre).
+         */
+        post: operations["reenviarEnlace"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1594,6 +1614,16 @@ export interface components {
             perfilId?: number;
             activo?: boolean;
             bloqueado?: boolean;
+            /** Format: int32 */
+            numeroSocio?: number;
+            telefono?: string;
+            dni?: string;
+            direccion?: string;
+            codigoPostal?: string;
+            localidad?: string;
+            provincia?: string;
+            fechaNacimiento?: components["schemas"]["LocalDate"];
+            fechaAlta?: components["schemas"]["LocalDate"];
         };
         AdjuntarRequest: {
             /** Format: int32 */
@@ -2011,6 +2041,16 @@ export interface components {
             localId?: number;
             /** Format: int32 */
             perfilId?: number;
+            /** Format: int32 */
+            numeroSocio?: number;
+            telefono?: string;
+            dni?: string;
+            direccion?: string;
+            codigoPostal?: string;
+            localidad?: string;
+            provincia?: string;
+            fechaNacimiento?: components["schemas"]["LocalDate"];
+            fechaAlta?: components["schemas"]["LocalDate"];
         };
         CreateLocalDto: {
             nombre: string;
@@ -2523,8 +2563,22 @@ export interface components {
             fechaCreacion?: components["schemas"]["LocalDateTime"];
             /** Format: int32 */
             perfilId?: number;
+            perfilNombre?: string;
             bloqueado?: boolean;
             bloqueadoHasta?: components["schemas"]["LocalDateTime"];
+            /** Format: int32 */
+            numeroSocio?: number;
+            telefono?: string;
+            dni?: string;
+            direccion?: string;
+            codigoPostal?: string;
+            localidad?: string;
+            provincia?: string;
+            fechaNacimiento?: components["schemas"]["LocalDate"];
+            fechaAlta?: components["schemas"]["LocalDate"];
+            fechaBaja?: components["schemas"]["LocalDate"];
+            ultimoAcceso?: components["schemas"]["LocalDateTime"];
+            accesoPendiente?: boolean;
         };
         /** @description Respuesta de error común a toda la API */
         RespuestaError: {
@@ -7718,6 +7772,8 @@ export interface operations {
     listarUsuarios: {
         parameters: {
             query?: {
+                bajas?: boolean;
+                localId?: number;
                 page?: number;
                 pageSize?: number;
             };
@@ -7955,6 +8011,53 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["ApiResponseVoid"];
                 };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    reenviarEnlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
             401: {

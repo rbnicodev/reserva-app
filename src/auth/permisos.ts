@@ -16,6 +16,9 @@ export const P = {
   PAGOS_LISTAR: 'payments.listar',
   PAGOS_PROCESAR: 'payments.procesar',
   USUARIOS_LISTAR: 'users.listar',
+  USUARIOS_CREAR: 'users.crear',
+  USUARIOS_EDITAR: 'users.editar',
+  USUARIOS_ELIMINAR: 'users.eliminar',
   ADMIN_USUARIOS: 'admin.usuarios',
   ADMIN_PARAMETROS: 'admin.parametros',
 } as const
