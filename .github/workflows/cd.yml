@@ -1,0 +1,51 @@
+name: CD
+
+# Cada push a master (release) se publica en Firebase Hosting.
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: cd-produccion
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  desplegar:
+    name: Firebase Hosting
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: produccion
+    env:
+      CUENTA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build
+        run: npm run build
+        env:
+          # URL pública de la API (variable del entorno «produccion» en GitHub), p. ej. https://aljawas-api.duckdns.org
+          VITE_API_URL: ${{ vars.API_URL }}
+      - name: Comprobar configuración
+        id: hay
+        run: |
+          if [ -z "${{ vars.API_URL }}" ] || [ -z "$CUENTA" ]; then
+            echo "::warning::Faltan vars.API_URL o secrets.FIREBASE_SERVICE_ACCOUNT: no se publica."
+            echo "si=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "si=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: steps.hay.outputs.si == 'true'
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: aljawas-a3504
+          channelId: live
