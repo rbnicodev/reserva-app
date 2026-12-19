@@ -21,6 +21,7 @@ import { NoticiaDetalle } from './paginas/tablon/Noticia'
 import { NuevaNoticia } from './paginas/tablon/EditorNoticia'
 import { Pagos } from './paginas/pagos/Pagos'
 import { ComunicarGasto } from './paginas/pagos/ComunicarGasto'
+import { Exportar } from './paginas/pagos/Exportar'
 import { Tesoreria } from './paginas/pagos/Tesoreria'
 import { Libro } from './paginas/pagos/Libro'
 import { Movimiento } from './paginas/pagos/Movimiento'
@@ -67,6 +68,7 @@ const router = createBrowserRouter([
       { path: 'pagos/socios', element: <Socios /> },
       { path: 'pagos/socios/:id', element: <Socio /> },
       { path: 'pagos/ajustes', element: <AjustesTesoreria /> },
+      { path: 'pagos/exportar', element: <Exportar /> },
       { path: 'usuarios', element: <SociosLista /> },
       { path: 'usuarios/nuevo', element: <AltaSocio /> },
       { path: 'usuarios/:id', element: <FichaSocio /> },
