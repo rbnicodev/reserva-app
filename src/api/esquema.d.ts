@@ -1072,7 +1072,7 @@ export interface paths {
         get: operations["obtenerReserva"];
         /**
          * Actualizar Reserva
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar`, `reservations.crear` (el usuario god pasa siempre).
          */
         put: operations["reservasActualizarReserva"];
         post?: never;
@@ -1558,9 +1558,9 @@ export interface components {
         };
         CreateReservaDayDto: {
             /** Format: int32 */
-            usuarioId: number;
+            usuarioId?: number;
             /** Format: int32 */
-            localId: number;
+            localId?: number;
             fechaReserva: components["schemas"]["LocalDate"];
             descripcion?: string;
         };
@@ -1840,6 +1840,7 @@ export interface components {
             id?: number;
             /** Format: int32 */
             usuarioId?: number;
+            usuarioNombre?: string;
             /** Format: int32 */
             localId?: number;
             fechaReserva?: components["schemas"]["LocalDate"];
@@ -5306,6 +5307,8 @@ export interface operations {
     listarReservas: {
         parameters: {
             query?: {
+                desde?: string;
+                hasta?: string;
                 page?: number;
                 pageSize?: number;
             };
@@ -5693,14 +5696,12 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description OK */
-            200: {
+            /** @description No Content */
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseVoid"];
-                };
+                content?: never;
             };
             /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
             401: {
