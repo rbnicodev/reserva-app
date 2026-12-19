@@ -57,3 +57,35 @@ export function useCancelar() {
     onSettled: () => qc.invalidateQueries({ queryKey: [CLAVE] }),
   })
 }
+
+export type DiaComun = Esquemas['DiaComunDto'] & { fecha: Dia }
+
+/** Días comunes (fiestas, reuniones...) del mes que empieza en `mes`. */
+export function useDiasComunes(mes: Dia) {
+  return useQuery({
+    queryKey: [CLAVE, 'comunes', mes],
+    queryFn: async () =>
+      (await pedir(
+        api.GET('/api/reservations/dias-comunes', { params: { query: { desde: mes, hasta: finDeMes(mes) } } }),
+      )) as DiaComun[],
+    placeholderData: (anterior) => anterior,
+  })
+}
+
+export function useMarcarComun() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { fecha: Dia; titulo: string }) =>
+      pedir(api.POST('/api/reservations/dias-comunes', { body: { fecha: v.fecha, titulo: v.titulo } })),
+    onSettled: () => qc.invalidateQueries({ queryKey: [CLAVE] }),
+  })
+}
+
+export function useQuitarComun() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) =>
+      pedir(api.DELETE('/api/reservations/dias-comunes/{id}', { params: { path: { id } } })),
+    onSettled: () => qc.invalidateQueries({ queryKey: [CLAVE] }),
+  })
+}
