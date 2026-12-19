@@ -65,3 +65,15 @@ export function cuandoEs(dia: Dia): string | undefined {
   if (dias > 1 && dias < 14) return `En ${dias} días`
   return undefined
 }
+
+const fmtHora = new Intl.DateTimeFormat('es-ES', { hour: '2-digit', minute: '2-digit' })
+const fmtLimite = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+
+/** "14:00" a partir de "14:00:00". */
+export const hora = (h?: string) => (h ? h.slice(0, 5) : '')
+
+/** Fecha y hora del backend (LocalDateTime sin zona) interpretada en hora local. */
+export const deFechaHora = (iso: string) => new Date(iso)
+
+export const horaDe = (iso: string) => fmtHora.format(deFechaHora(iso))
+export const limiteCorto = (iso: string) => fmtLimite.format(deFechaHora(iso)).replace('.', '')

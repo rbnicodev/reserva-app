@@ -542,6 +542,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mesas/turnos/proximos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Proximos
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar` (el usuario god pasa siempre).
+         */
+        get: operations["proximos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/mesas/turnos/{id}/disponibilidad": {
         parameters: {
             query?: never;
@@ -1372,6 +1392,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseListTurnoProximoResponse: {
+            success: boolean;
+            data?: components["schemas"]["TurnoProximoResponse"][];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseListUsuarioResponseDto: {
             success: boolean;
             data?: components["schemas"]["UsuarioResponseDto"][];
@@ -1927,6 +1954,8 @@ export interface components {
             /** Format: int32 */
             ninos?: number;
             comensales?: components["schemas"]["ComensalMesaRequest"][];
+            /** Format: int32 */
+            usuarioId?: number;
         };
         ReservaMesaResponse: {
             /** Format: int32 */
@@ -1937,6 +1966,7 @@ export interface components {
             turnoId?: number;
             /** Format: int32 */
             usuarioId?: number;
+            usuarioNombre?: string;
             /** Format: int32 */
             comensales?: number;
             /** Format: int32 */
@@ -1964,6 +1994,33 @@ export interface components {
             horaInicio?: components["schemas"]["LocalTime"];
             /** Format: int32 */
             horasLimiteEdicion?: number;
+        };
+        TurnoProximoResponse: {
+            /** Format: int32 */
+            id?: number;
+            /** Format: int32 */
+            programaId?: number;
+            programaNombre?: string;
+            nombre?: string;
+            fecha?: components["schemas"]["LocalDate"];
+            horaInicio?: components["schemas"]["LocalTime"];
+            precioAdulto?: number;
+            precioNino?: number;
+            /** Format: int64 */
+            platos?: number;
+            /** Format: int64 */
+            adultosOcupados?: number;
+            /** Format: int32 */
+            adultosAforo?: number;
+            /** Format: int64 */
+            ninosOcupados?: number;
+            /** Format: int32 */
+            ninosAforo?: number;
+            /** Format: int32 */
+            miReservaId?: number;
+            modo?: string;
+            limiteBorrado?: components["schemas"]["LocalDateTime"];
+            limiteEdicion?: components["schemas"]["LocalDateTime"];
         };
         UsuarioResponseDto: {
             /** Format: int32 */
@@ -3836,6 +3893,55 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    proximos: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListTurnoProximoResponse"];
                 };
             };
             /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
