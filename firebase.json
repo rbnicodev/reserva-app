@@ -1,6 +1,5 @@
 {
   "hosting": {
-    "target": "nueva",
     "public": "dist",
     "ignore": [
       "firebase.json",

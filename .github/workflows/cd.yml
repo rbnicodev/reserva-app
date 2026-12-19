@@ -1,7 +1,7 @@
 name: CD
 
-# Cada push a master (release) se publica en Firebase Hosting, en el sitio «nueva» (.firebaserc: aljawas-app).
-# La app antigua sigue en el sitio principal del proyecto (aljawas-a3504.web.app) y no se toca.
+# Cada push a master (release) se publica en el proyecto de Firebase «aljawas-app» (https://aljawas-app.web.app).
+# La app antigua está en otro proyecto (aljawas-a3504) y este workflow no tiene permisos sobre él.
 on:
   push:
     branches: [master]
@@ -21,7 +21,8 @@ jobs:
     timeout-minutes: 15
     environment: produccion
     env:
-      CUENTA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      # `firebase init hosting:github` crea el secret con el nombre del proyecto; también vale el nombre corto.
+      CUENTA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ALJAWAS_APP || secrets.FIREBASE_SERVICE_ACCOUNT }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -38,7 +39,7 @@ jobs:
         id: hay
         run: |
           if [ -z "${{ vars.API_URL }}" ] || [ -z "$CUENTA" ]; then
-            echo "::warning::Faltan vars.API_URL o secrets.FIREBASE_SERVICE_ACCOUNT: no se publica."
+            echo "::warning::Faltan vars.API_URL o el secret de la cuenta de servicio de Firebase: no se publica."
             echo "si=false" >> "$GITHUB_OUTPUT"
           else
             echo "si=true" >> "$GITHUB_OUTPUT"
@@ -47,7 +48,6 @@ jobs:
         if: steps.hay.outputs.si == 'true'
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          projectId: aljawas-a3504
-          target: nueva
+          firebaseServiceAccount: ${{ env.CUENTA }}
+          projectId: aljawas-app
           channelId: live
