@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { useQuery } from '@tanstack/react-query'
 import { Link, Navigate, useLocation } from 'react-router'
 import { useAuth } from '../../auth/AuthProvider'
 import { api, ErrorApi, pedir } from '../../api/cliente'
@@ -23,6 +24,14 @@ export function Login() {
   const [error, setError] = useState<string>()
   const [enviando, setEnviando] = useState(false)
   const [proveedorCargando, setProveedorCargando] = useState<string>()
+  // Solo se muestran los proveedores con credenciales en el backend; mientras carga (o si falla), ninguno
+  const { data: configurados = [] } = useQuery({
+    queryKey: ['oauth', 'proveedores'],
+    queryFn: () => pedir(api.GET('/api/auth/oauth/proveedores')),
+    staleTime: Infinity,
+    retry: false,
+  })
+  const proveedores = PROVEEDORES.filter((p) => configurados.includes(p.id))
 
   if (estado === 'autenticado') return <Navigate to={destino} replace />
 
@@ -88,22 +97,25 @@ export function Login() {
         </Boton>
       </form>
 
-      <Ornamento className="my-6 text-tinta-500" />
-
-      <div className="grid grid-cols-2 gap-3">
-        {PROVEEDORES.map((p) => (
-          <Boton
-            key={p.id}
-            variante="secundario"
-            cargando={proveedorCargando === p.id}
-            disabled={proveedorCargando !== undefined}
-            onClick={() => conProveedor(p)}
-            icono={<IconoProveedor id={p.id} />}
-          >
-            {p.nombre}
-          </Boton>
-        ))}
-      </div>
+      {proveedores.length > 0 && (
+        <>
+          <Ornamento className="my-6 text-tinta-500" />
+          <div className={`grid gap-3 ${proveedores.length > 1 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            {proveedores.map((p) => (
+              <Boton
+                key={p.id}
+                variante="secundario"
+                cargando={proveedorCargando === p.id}
+                disabled={proveedorCargando !== undefined}
+                onClick={() => conProveedor(p)}
+                icono={<IconoProveedor id={p.id} />}
+              >
+                {proveedores.length > 1 ? p.nombre : `Entrar con ${p.nombre}`}
+              </Boton>
+            ))}
+          </div>
+        </>
+      )}
       <p className="mt-6 text-center text-[13px] leading-relaxed text-tinta-500">
         ¿Aún no tienes cuenta? Pídesela a la junta del local.
       </p>
