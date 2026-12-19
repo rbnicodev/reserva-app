@@ -7,12 +7,10 @@ import '@fontsource-variable/manrope'
 import './styles.css'
 import { AuthProvider } from './auth/AuthProvider'
 import { ConSesion } from './app/Estructura'
-import { MODULOS } from './app/modulos'
 import { Login } from './paginas/acceso/Login'
 import { CallbackOAuth, RecuperarContrasena, RestablecerContrasena } from './paginas/acceso/Recuperacion'
 import { Inicio } from './paginas/Inicio'
 import { Cuenta } from './paginas/Cuenta'
-import { EnConstruccion } from './paginas/EnConstruccion'
 import { Reservas } from './paginas/reservas/Reservas'
 import { Mesas } from './paginas/mesas/Mesas'
 import { Turno } from './paginas/mesas/Turno'
@@ -32,6 +30,10 @@ import { AjustesTesoreria } from './paginas/pagos/Ajustes'
 import { Socios as SociosLista } from './paginas/socios/Socios'
 import { FichaSocio } from './paginas/socios/Ficha'
 import { AltaSocio, EditarSocio } from './paginas/socios/Formulario'
+import { Ajustes } from './paginas/ajustes/Ajustes'
+import { Asociacion } from './paginas/ajustes/Asociacion'
+import { Normas } from './paginas/ajustes/Normas'
+import { Perfiles } from './paginas/ajustes/Perfiles'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: true } },
@@ -69,10 +71,10 @@ const router = createBrowserRouter([
       { path: 'usuarios/nuevo', element: <AltaSocio /> },
       { path: 'usuarios/:id', element: <FichaSocio /> },
       { path: 'usuarios/:id/editar', element: <EditarSocio /> },
-      ...MODULOS.filter((m) => !['/reservas', '/mesas', '/tablon', '/pagos', '/usuarios'].includes(m.ruta)).map((m) => ({
-        path: m.ruta.slice(1),
-        element: <EnConstruccion modulo={m} />,
-      })),
+      { path: 'ajustes', element: <Ajustes /> },
+      { path: 'ajustes/asociacion', element: <Asociacion /> },
+      { path: 'ajustes/normas', element: <Normas /> },
+      { path: 'ajustes/perfiles', element: <Perfiles /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

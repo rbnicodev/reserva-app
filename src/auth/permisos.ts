@@ -21,4 +21,5 @@ export const P = {
   USUARIOS_ELIMINAR: 'users.eliminar',
   ADMIN_USUARIOS: 'admin.usuarios',
   ADMIN_PARAMETROS: 'admin.parametros',
+  ADMIN_PERFILES: 'admin.perfiles',
 } as const
