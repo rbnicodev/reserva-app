@@ -1,6 +1,7 @@
 name: CD
 
-# Cada push a master (release) se publica en Firebase Hosting.
+# Cada push a master (release) se publica en Firebase Hosting, en el sitio «nueva» (.firebaserc: aljawas-app).
+# La app antigua sigue en el sitio principal del proyecto (aljawas-a3504.web.app) y no se toca.
 on:
   push:
     branches: [master]
@@ -48,4 +49,5 @@ jobs:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           projectId: aljawas-a3504
+          target: nueva
           channelId: live

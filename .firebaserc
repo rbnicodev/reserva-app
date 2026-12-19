@@ -1,5 +1,14 @@
 {
   "projects": {
     "default": "aljawas-a3504"
+  },
+  "targets": {
+    "aljawas-a3504": {
+      "hosting": {
+        "nueva": [
+          "aljawas-app"
+        ]
+      }
+    }
   }
 }
