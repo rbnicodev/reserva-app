@@ -57,7 +57,7 @@ export const MODULOS: Modulo[] = [
   {
     ruta: '/ajustes',
     titulo: 'Ajustes del local',
-    resumen: 'Parámetros y configuración',
+    resumen: 'Asociación, normas y perfiles',
     icono: Settings2,
     permisos: [P.ADMIN_PARAMETROS],
     administracion: true,

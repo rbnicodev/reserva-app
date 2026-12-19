@@ -315,6 +315,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/locales/mio": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mi Local
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god pasa siempre).
+         */
+        get: operations["miLocal"];
+        /**
+         * Actualizar Mi Local
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god pasa siempre).
+         */
+        put: operations["actualizarMiLocal"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/locales/{id}": {
         parameters: {
             query?: never;
@@ -899,7 +923,7 @@ export interface paths {
          * Actualizar
          * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god pasa siempre).
          */
-        put: operations["actualizar"];
+        put: operations["parametrosActualizar"];
         post?: never;
         /**
          * Eliminar
@@ -920,12 +944,40 @@ export interface paths {
         };
         /**
          * Listar
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.usuarios` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.usuarios`, `admin.perfiles` (el usuario god pasa siempre).
          */
         get: operations["perfilesListar"];
         put?: never;
-        post?: never;
+        /**
+         * Crear
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles` (el usuario god pasa siempre).
+         */
+        post: operations["perfilesCrear"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/perfiles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Actualizar
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles` (el usuario god pasa siempre).
+         */
+        put: operations["perfilesActualizar"];
+        post?: never;
+        /**
+         * Eliminar
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles` (el usuario god pasa siempre).
+         */
+        delete: operations["perfilesEliminar"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1877,6 +1929,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponsePerfilDto: {
+            success: boolean;
+            data?: components["schemas"]["PerfilDto"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponsePlantillaTurnoResponse: {
             success: boolean;
             data?: components["schemas"]["PlantillaTurnoResponse"];
@@ -2109,6 +2168,20 @@ export interface components {
         CuotaRequest: {
             importe: number;
         };
+        DatosAsociacionDto: {
+            nombre?: string;
+            descripcion?: string;
+            direccion?: string;
+            codigoPostal?: string;
+            ciudad?: string;
+            provincia?: string;
+            telefono?: string;
+            email?: string;
+            website?: string;
+            nif?: string;
+            numeroRegistro?: string;
+            fechaConstitucion?: components["schemas"]["LocalDate"];
+        };
         DatosLocalDto: {
             nombre: string;
             descripcion?: string;
@@ -2163,6 +2236,11 @@ export interface components {
             /** Format: int32 */
             creadas?: number;
         };
+        GuardarPerfilDto: {
+            nombre?: string;
+            descripcion?: string;
+            funciones?: string[];
+        };
         LimiteEdicionTurnoRequest: {
             /** Format: int32 */
             horasLimiteEdicion?: number;
@@ -2204,6 +2282,9 @@ export interface components {
             activo?: boolean;
             creadoEn?: components["schemas"]["LocalDateTime"];
             actualizadoEn?: components["schemas"]["LocalDateTime"];
+            nif?: string;
+            numeroRegistro?: string;
+            fechaConstitucion?: components["schemas"]["LocalDate"];
         };
         /**
          * Format: local-time
@@ -2362,6 +2443,10 @@ export interface components {
             nombre?: string;
             descripcion?: string;
             permisos?: string[];
+            funciones?: string[];
+            /** Format: int32 */
+            usuarios?: number;
+            esSistema?: boolean;
         };
         PlantillaTurnoRequest: {
             nombre: string;
@@ -3303,6 +3388,113 @@ export interface operations {
         responses: {
             /** @description Created */
             201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseLocalResponseDto"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    miLocal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseLocalResponseDto"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    actualizarMiLocal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatosAsociacionDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5692,7 +5884,7 @@ export interface operations {
             };
         };
     };
-    actualizar: {
+    parametrosActualizar: {
         parameters: {
             query?: {
                 localId?: number;
@@ -5825,6 +6017,183 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseListPerfilDto"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    perfilesCrear: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardarPerfilDto"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponsePerfilDto"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    perfilesActualizar: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardarPerfilDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponsePerfilDto"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    perfilesEliminar: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseVoid"];
                 };
             };
             /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
