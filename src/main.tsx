@@ -18,6 +18,9 @@ import { Mesas } from './paginas/mesas/Mesas'
 import { Turno } from './paginas/mesas/Turno'
 import { Programas } from './paginas/mesas/Programas'
 import { Programa } from './paginas/mesas/Programa'
+import { Tablon } from './paginas/tablon/Tablon'
+import { NoticiaDetalle } from './paginas/tablon/Noticia'
+import { NuevaNoticia } from './paginas/tablon/EditorNoticia'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: true } },
@@ -39,7 +42,10 @@ const router = createBrowserRouter([
       { path: 'mesas/turno/:id', element: <Turno /> },
       { path: 'mesas/programas', element: <Programas /> },
       { path: 'mesas/programas/:id', element: <Programa /> },
-      ...MODULOS.filter((m) => !['/reservas', '/mesas'].includes(m.ruta)).map((m) => ({
+      { path: 'tablon', element: <Tablon /> },
+      { path: 'tablon/nueva', element: <NuevaNoticia /> },
+      { path: 'tablon/:id', element: <NoticiaDetalle /> },
+      ...MODULOS.filter((m) => !['/reservas', '/mesas', '/tablon'].includes(m.ruta)).map((m) => ({
         path: m.ruta.slice(1),
         element: <EnConstruccion modulo={m} />,
       })),

@@ -710,6 +710,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/news/borradores": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Borradores
+         * @description **Seguridad:** requiere alguno de estos permisos: `news.crear`, `news.editar` (el usuario god pasa siempre).
+         */
+        get: operations["borradores"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/news/local/{localId}": {
         parameters: {
             query?: never;
@@ -772,7 +792,11 @@ export interface paths {
          */
         put: operations["publicarNoticia"];
         post?: never;
-        delete?: never;
+        /**
+         * Retirar Noticia
+         * @description **Seguridad:** requiere alguno de estos permisos: `news.editar` (el usuario god pasa siempre).
+         */
+        delete: operations["retirarNoticia"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1608,14 +1632,14 @@ export interface components {
         };
         CreateNoticiaDto: {
             /** Format: int32 */
-            localId: number;
-            titulo: string;
+            localId?: number;
+            titulo?: string;
             subtitulo?: string;
-            contenido: string;
+            contenido?: string;
             pie?: string;
-            /** Format: int32 */
-            autorId: number;
             imagenUrl?: string;
+            fijada?: boolean;
+            publicar?: boolean;
         };
         CreatePagoDto: {
             /** Format: int32 */
@@ -1791,6 +1815,8 @@ export interface components {
             pie?: string;
             /** Format: int32 */
             autorId?: number;
+            autorNombre?: string;
+            fijada?: boolean;
             imagenUrl?: string;
             publicada?: boolean;
             fechaPublicacion?: components["schemas"]["LocalDateTime"];
@@ -4478,6 +4504,56 @@ export interface operations {
             };
         };
     };
+    borradores: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListNoticiaResponseDto"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
     obtenerNoticiasLocal: {
         parameters: {
             query?: {
@@ -4691,6 +4767,55 @@ export interface operations {
         };
     };
     publicarNoticia: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseNoticiaResponseDto"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    retirarNoticia: {
         parameters: {
             query?: never;
             header?: never;

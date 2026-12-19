@@ -77,3 +77,16 @@ export const deFechaHora = (iso: string) => new Date(iso)
 
 export const horaDe = (iso: string) => fmtHora.format(deFechaHora(iso))
 export const limiteCorto = (iso: string) => fmtLimite.format(deFechaHora(iso)).replace('.', '')
+
+const fmtFechaCorta = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' })
+
+/** "hace 5 min", "hace 3 h", "ayer", "12 dic" para una marca de tiempo pasada. */
+export function haceCuanto(iso: string): string {
+  const fecha = deFechaHora(iso)
+  const min = Math.round((Date.now() - fecha.getTime()) / 60_000)
+  if (min < 1) return 'ahora'
+  if (min < 60) return `hace ${min} min`
+  if (min < 60 * 24 && aDia(fecha) === hoy()) return `hace ${Math.round(min / 60)} h`
+  if (aDia(fecha) === sumarDias(hoy(), -1)) return 'ayer'
+  return fmtFechaCorta.format(fecha).replace('.', '')
+}
