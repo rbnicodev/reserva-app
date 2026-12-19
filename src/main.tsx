@@ -29,6 +29,9 @@ import { Movimiento } from './paginas/pagos/Movimiento'
 import { Apuntar } from './paginas/pagos/Apuntar'
 import { Socio, Socios } from './paginas/pagos/Socios'
 import { AjustesTesoreria } from './paginas/pagos/Ajustes'
+import { Socios as SociosLista } from './paginas/socios/Socios'
+import { FichaSocio } from './paginas/socios/Ficha'
+import { AltaSocio, EditarSocio } from './paginas/socios/Formulario'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: true } },
@@ -62,7 +65,11 @@ const router = createBrowserRouter([
       { path: 'pagos/socios', element: <Socios /> },
       { path: 'pagos/socios/:id', element: <Socio /> },
       { path: 'pagos/ajustes', element: <AjustesTesoreria /> },
-      ...MODULOS.filter((m) => !['/reservas', '/mesas', '/tablon', '/pagos'].includes(m.ruta)).map((m) => ({
+      { path: 'usuarios', element: <SociosLista /> },
+      { path: 'usuarios/nuevo', element: <AltaSocio /> },
+      { path: 'usuarios/:id', element: <FichaSocio /> },
+      { path: 'usuarios/:id/editar', element: <EditarSocio /> },
+      ...MODULOS.filter((m) => !['/reservas', '/mesas', '/tablon', '/pagos', '/usuarios'].includes(m.ruta)).map((m) => ({
         path: m.ruta.slice(1),
         element: <EnConstruccion modulo={m} />,
       })),

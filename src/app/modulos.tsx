@@ -49,9 +49,9 @@ export const MODULOS: Modulo[] = [
   {
     ruta: '/usuarios',
     titulo: 'Socios',
-    resumen: 'Altas, perfiles y permisos',
+    resumen: 'Libro de socios, altas y bajas',
     icono: UsersRound,
-    permisos: [P.ADMIN_USUARIOS, P.USUARIOS_LISTAR],
+    permisos: [P.ADMIN_USUARIOS],
     administracion: true,
   },
   {
