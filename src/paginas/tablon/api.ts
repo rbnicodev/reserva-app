@@ -9,6 +9,7 @@ export type DatosNoticia = {
   pie?: string
   fijada: boolean
   publicar?: boolean
+  imagenes: number[]
 }
 
 const CLAVE = 'tablon'

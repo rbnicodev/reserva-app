@@ -7,6 +7,7 @@ import { P } from '../../auth/permisos'
 import { Cabecera } from '../../componentes/Cabecera'
 import { Aviso, Boton, Campo } from '../../componentes/ui'
 import { useGuardarNoticia, type Noticia } from './api'
+import { EditorFotos } from './fotos'
 
 /** Página para escribir un aviso nuevo (ruta /tablon/nueva). */
 export function NuevaNoticia() {
@@ -16,19 +17,20 @@ export function NuevaNoticia() {
   return <EditorNoticia alTerminar={(id) => navigate(id ? `/tablon/${id}` : '/tablon', { replace: true })} />
 }
 
-/** Escribir o editar: título, subtítulo, texto, pie y fijar. Al crear se puede publicar o dejar en borrador. */
+/** Escribir o editar: título, subtítulo, texto, fotos, pie y fijar. Al crear se puede publicar o dejar en borrador. */
 export function EditorNoticia({ noticia, alTerminar }: { noticia?: Noticia; alTerminar: (id?: number) => void }) {
   const [titulo, setTitulo] = useState(noticia?.titulo ?? '')
   const [subtitulo, setSubtitulo] = useState(noticia?.subtitulo ?? '')
   const [contenido, setContenido] = useState(noticia?.contenido ?? '')
   const [pie, setPie] = useState(noticia?.pie ?? '')
   const [fijada, setFijada] = useState(noticia?.fijada ?? false)
+  const [imagenes, setImagenes] = useState<number[]>(noticia?.imagenes ?? [])
   const guardar = useGuardarNoticia()
   const valido = titulo.trim() && contenido.trim()
 
   function enviar(publicar: boolean) {
     guardar.mutate(
-      { id: noticia?.id, titulo, subtitulo, contenido, pie, fijada, publicar },
+      { id: noticia?.id, titulo, subtitulo, contenido, pie, fijada, publicar, imagenes },
       { onSuccess: (n) => alTerminar(n?.id) },
     )
   }
@@ -53,6 +55,7 @@ export function EditorNoticia({ noticia, alTerminar }: { noticia?: Noticia; alTe
               placeholder:text-tinta-400 focus:ring-2 focus:ring-azafran-500 focus:outline-none"
           />
         </div>
+        <EditorFotos ids={imagenes} alCambiar={setImagenes} />
         <Campo etiqueta="Pie (opcional)" name="pie" value={pie} onChange={(e) => setPie(e.target.value)} placeholder="La junta" />
 
         <label className="flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl bg-papel-50 px-4 ring-1 ring-tinta-900/8">

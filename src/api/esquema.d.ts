@@ -2157,6 +2157,7 @@ export interface components {
             imagenUrl?: string;
             fijada?: boolean;
             publicar?: boolean;
+            imagenes?: number[];
         };
         CreateReservaDayDto: {
             /** Format: int32 */
@@ -2432,6 +2433,7 @@ export interface components {
             autorNombre?: string;
             fijada?: boolean;
             imagenUrl?: string;
+            imagenes?: number[];
             publicada?: boolean;
             fechaPublicacion?: components["schemas"]["LocalDateTime"];
             fechaCreacion?: components["schemas"]["LocalDateTime"];
@@ -7379,7 +7381,6 @@ export interface operations {
                 content: {
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
                     "application/pdf": unknown;
-                    "application/json": unknown;
                 };
             };
             /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */

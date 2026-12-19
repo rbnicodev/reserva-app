@@ -10,6 +10,7 @@ import { Aviso, Boton, Cargando } from '../../componentes/ui'
 import { fechaLarga, aDia, deFechaHora, horaDe } from '../../lib/fechas'
 import { useBorrarNoticia, useNoticia, usePublicar } from './api'
 import { EditorNoticia } from './EditorNoticia'
+import { Galeria, Portada } from './fotos'
 
 export function NoticiaDetalle() {
   const id = Number(useParams().id)
@@ -33,7 +34,9 @@ export function NoticiaDetalle() {
     <>
       <Cabecera titulo={n.publicada ? 'Tablón' : 'Borrador'} volver />
       <main className="mx-auto max-w-lg px-5 pb-10">
-        <article className="rounded-3xl bg-papel-50 p-6 shadow-tarjeta">
+        <article className="overflow-hidden rounded-3xl bg-papel-50 shadow-tarjeta">
+          <Portada ids={n.imagenes ?? []} />
+          <div className="p-6">
           {n.fijada && (
             <span className="mb-3 inline-flex items-center gap-1 rounded-full bg-azafran-200 px-2.5 py-0.5 text-[12px] font-bold text-azafran-800">
               <Pin className="size-3.5" aria-hidden /> Fijado
@@ -46,7 +49,9 @@ export function NoticiaDetalle() {
           </p>
           <Ornamento className="my-5 text-azafran-500" />
           <div className="text-[17px] leading-relaxed whitespace-pre-line text-tinta-800">{n.contenido}</div>
+          {(n.imagenes?.length ?? 0) > 1 && <div className="mt-6"><Galeria ids={n.imagenes!} desde={1} /></div>}
           {n.pie && <p className="mt-6 border-t border-tinta-900/8 pt-4 text-[15px] text-tinta-500 italic">{n.pie}</p>}
+          </div>
         </article>
 
         {(puedeEditar || tiene(P.NOTICIAS_ELIMINAR)) && (
