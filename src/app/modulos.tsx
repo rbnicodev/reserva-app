@@ -7,7 +7,7 @@ export interface Modulo {
   /** Texto corto para la tarjeta de inicio */
   resumen: string
   icono: LucideIcon
-  /** Basta con uno de ellos */
+  /** Basta con uno de ellos; vacío = todos los socios */
   permisos: string[]
   /** Aparece en la barra inferior */
   enBarra?: boolean
@@ -42,9 +42,9 @@ export const MODULOS: Modulo[] = [
   {
     ruta: '/pagos',
     titulo: 'Pagos',
-    resumen: 'Saldo, cuotas y facturas',
+    resumen: 'Tu saldo, cuotas y gastos',
     icono: Wallet,
-    permisos: [P.PAGOS_LISTAR],
+    permisos: [],
   },
   {
     ruta: '/usuarios',

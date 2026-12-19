@@ -60,7 +60,8 @@ function conToken(peticion: Request): Request {
   return new Request(peticion, { headers: cabeceras })
 }
 
-async function fetchConSesion(peticion: Request): Promise<Response> {
+/** fetch con el token de la sesión (y su renovación); para lo que no es JSON: subidas y descargas. */
+export async function fetchConSesion(peticion: Request): Promise<Response> {
   const reintento = peticion.clone()
   const tokens = leerTokens()
   if (tokens && caducaPronto(tokens.accessToken)) {
