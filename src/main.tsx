@@ -16,6 +16,8 @@ import { EnConstruccion } from './paginas/EnConstruccion'
 import { Reservas } from './paginas/reservas/Reservas'
 import { Mesas } from './paginas/mesas/Mesas'
 import { Turno } from './paginas/mesas/Turno'
+import { Programas } from './paginas/mesas/Programas'
+import { Programa } from './paginas/mesas/Programa'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: true } },
@@ -35,6 +37,8 @@ const router = createBrowserRouter([
       { path: 'reservas', element: <Reservas /> },
       { path: 'mesas', element: <Mesas /> },
       { path: 'mesas/turno/:id', element: <Turno /> },
+      { path: 'mesas/programas', element: <Programas /> },
+      { path: 'mesas/programas/:id', element: <Programa /> },
       ...MODULOS.filter((m) => !['/reservas', '/mesas'].includes(m.ruta)).map((m) => ({
         path: m.ruta.slice(1),
         element: <EnConstruccion modulo={m} />,

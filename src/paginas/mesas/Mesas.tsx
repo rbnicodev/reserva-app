@@ -1,5 +1,5 @@
 import { Link, Navigate } from 'react-router'
-import { CheckCircle2, ChevronRight, Clock, Lock, UtensilsCrossed } from 'lucide-react'
+import { CalendarCog, CheckCircle2, ChevronRight, Clock, Lock, UtensilsCrossed } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
 import { Cabecera } from '../../componentes/Cabecera'
@@ -11,6 +11,7 @@ import { useProximos, type Modo, type TurnoProximo } from './api'
 export function Mesas() {
   const { tiene } = useAuth()
   const { data, isLoading, isError, refetch } = useProximos()
+  const gestor = tiene(P.MESAS_GESTIONAR)
 
   if (!tiene(P.MESAS_LISTAR, P.MESAS_RESERVAR)) return <Navigate to="/" replace />
 
@@ -23,7 +24,14 @@ export function Mesas() {
 
   return (
     <>
-      <Cabecera titulo="Mesas" />
+      <Cabecera
+        titulo="Mesas"
+        accion={gestor && (
+          <Link to="/mesas/programas" className="-mr-1 flex min-h-11 items-center gap-1.5 rounded-full bg-tinta-900/6 px-3.5 text-[14px] font-semibold active:bg-tinta-900/10">
+            <CalendarCog className="size-4.5" aria-hidden /> Programas
+          </Link>
+        )}
+      />
       <main className="mx-auto max-w-lg space-y-7 px-5 pb-8">
         {isLoading ? (
           <Cargando />
@@ -36,7 +44,10 @@ export function Mesas() {
           <Tarjeta className="p-6 text-center">
             <UtensilsCrossed className="mx-auto size-8 text-tinta-300" aria-hidden />
             <p className="mt-3 font-semibold">No hay turnos próximos</p>
-            <p className="mt-1 text-[15px] text-tinta-500">Cuando el cuartelero abra las comidas de las fiestas, aparecerán aquí.</p>
+            <p className="mt-1 text-[15px] text-tinta-500">
+              {gestor ? 'Crea un programa para abrir las comidas de las próximas fiestas.' : 'Cuando el cuartelero abra las comidas de las fiestas, aparecerán aquí.'}
+            </p>
+            {gestor && <Link to="/mesas/programas" className="mt-4 inline-flex min-h-11 items-center font-semibold text-azafran-700">Ir a programas</Link>}
           </Tarjeta>
         ) : (
           [...programas].map(([programa, turnos]) => (
@@ -60,7 +71,7 @@ export function Mesas() {
 function TarjetaTurno({ turno: t }: { turno: TurnoProximo }) {
   const fecha = t.fecha!
   const reservado = t.miReservaId != null
-  const sinMenu = !t.platos || t.precioAdulto == null
+  const sinMenu = !t.platos
   const lleno = t.adultosAforo! > 0 && t.adultosOcupados! >= t.adultosAforo!
   const relativo = cuandoEs(fecha)
 

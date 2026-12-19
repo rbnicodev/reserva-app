@@ -149,7 +149,7 @@ function MiReserva({ turno, menu, notificar }: { turno: TurnoProximo; menu: Menu
   const reserva = mias?.find((r) => r.id === turno.miReservaId)
   const [editando, setEditando] = useState(false)
   const modo = turno.modo as Modo
-  const sinMenu = !turno.platos || turno.precioAdulto == null
+  const sinMenu = !turno.platos
 
   if (editando) {
     return (
