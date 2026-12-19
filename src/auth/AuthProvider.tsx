@@ -10,7 +10,7 @@ interface ContextoAuth {
   estado: 'cargando' | 'error' | 'anonimo' | 'autenticado'
   reintentar: () => void
   yo: Yo | undefined
-  /** El god tiene todos los permisos (igual que en el backend) */
+  /** El god tiene todos los permisos (igual que en el backend). Sin permisos que pedir, true. */
   tiene: (...permisos: string[]) => boolean
   entrar: (email: string, password: string) => Promise<void>
   /** Tras un login OAuth o un restablecimiento que ya devuelve tokens */
@@ -76,7 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       estado: !conSesion ? 'anonimo' : yo ? 'autenticado' : consultaYo.isError ? 'error' : 'cargando',
       reintentar: () => void consultaYo.refetch(),
       yo,
-      tiene: (...requeridos) => Boolean(yo?.es_god) || requeridos.some((p) => permisos.has(p)),
+      tiene: (...requeridos) =>
+        requeridos.length === 0 || Boolean(yo?.es_god) || requeridos.some((p) => permisos.has(p)),
       entrar,
       iniciarConTokens,
       salir,

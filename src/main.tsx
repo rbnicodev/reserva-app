@@ -21,6 +21,14 @@ import { Programa } from './paginas/mesas/Programa'
 import { Tablon } from './paginas/tablon/Tablon'
 import { NoticiaDetalle } from './paginas/tablon/Noticia'
 import { NuevaNoticia } from './paginas/tablon/EditorNoticia'
+import { Pagos } from './paginas/pagos/Pagos'
+import { ComunicarGasto } from './paginas/pagos/ComunicarGasto'
+import { Tesoreria } from './paginas/pagos/Tesoreria'
+import { Libro } from './paginas/pagos/Libro'
+import { Movimiento } from './paginas/pagos/Movimiento'
+import { Apuntar } from './paginas/pagos/Apuntar'
+import { Socio, Socios } from './paginas/pagos/Socios'
+import { AjustesTesoreria } from './paginas/pagos/Ajustes'
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: true } },
@@ -45,7 +53,16 @@ const router = createBrowserRouter([
       { path: 'tablon', element: <Tablon /> },
       { path: 'tablon/nueva', element: <NuevaNoticia /> },
       { path: 'tablon/:id', element: <NoticiaDetalle /> },
-      ...MODULOS.filter((m) => !['/reservas', '/mesas', '/tablon'].includes(m.ruta)).map((m) => ({
+      { path: 'pagos', element: <Pagos /> },
+      { path: 'pagos/gasto', element: <ComunicarGasto /> },
+      { path: 'pagos/tesoreria', element: <Tesoreria /> },
+      { path: 'pagos/libro', element: <Libro /> },
+      { path: 'pagos/movimientos/:id', element: <Movimiento /> },
+      { path: 'pagos/apuntar', element: <Apuntar /> },
+      { path: 'pagos/socios', element: <Socios /> },
+      { path: 'pagos/socios/:id', element: <Socio /> },
+      { path: 'pagos/ajustes', element: <AjustesTesoreria /> },
+      ...MODULOS.filter((m) => !['/reservas', '/mesas', '/tablon', '/pagos'].includes(m.ruta)).map((m) => ({
         path: m.ruta.slice(1),
         element: <EnConstruccion modulo={m} />,
       })),

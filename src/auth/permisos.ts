@@ -14,6 +14,7 @@ export const P = {
   NOTICIAS_EDITAR: 'news.editar',
   NOTICIAS_ELIMINAR: 'news.eliminar',
   PAGOS_LISTAR: 'payments.listar',
+  PAGOS_PROCESAR: 'payments.procesar',
   USUARIOS_LISTAR: 'users.listar',
   ADMIN_USUARIOS: 'admin.usuarios',
   ADMIN_PARAMETROS: 'admin.parametros',
