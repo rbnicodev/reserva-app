@@ -1,11 +1,12 @@
 import { Link, Navigate } from 'react-router'
-import { FilePen, Megaphone, PenLine, Pin } from 'lucide-react'
+import { FilePen, Images, Megaphone, PenLine, Pin } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
 import { Cabecera } from '../../componentes/Cabecera'
 import { Aviso, Boton, Cargando, Tarjeta } from '../../componentes/ui'
 import { haceCuanto } from '../../lib/fechas'
 import { useBorradores, useTablon, type Noticia } from './api'
+import { Foto } from './fotos'
 
 export function Tablon() {
   const { tiene } = useAuth()
@@ -76,12 +77,25 @@ export function Tablon() {
 
 export function TarjetaNoticia({ noticia: n, compacta }: { noticia: Noticia; compacta?: boolean }) {
   const fijada = n.fijada
+  const fotos = n.imagenes ?? []
   return (
     <Link
       to={`/tablon/${n.id}`}
-      className={`relative block overflow-hidden rounded-3xl p-5 shadow-tarjeta transition-transform active:scale-[0.99]
+      className={`relative block overflow-hidden rounded-3xl shadow-tarjeta transition-transform active:scale-[0.99]
         ${fijada ? 'bg-azafran-100 ring-1 ring-azafran-400/40' : 'bg-papel-50'}`}
     >
+      {fotos.length > 0 && (
+        <div className="relative">
+          <Foto id={fotos[0]} className={`w-full ${compacta ? 'aspect-[2/1]' : 'aspect-[16/10]'}`} />
+          {fotos.length > 1 && (
+            <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-tinta-900/70 px-2.5 py-1
+              text-[12px] font-semibold text-papel-50 backdrop-blur">
+              <Images className="size-3.5" aria-hidden /> {fotos.length}
+            </span>
+          )}
+        </div>
+      )}
+      <div className="p-5">
       {fijada && (
         <span className="mb-2 inline-flex items-center gap-1 rounded-full bg-azafran-400/30 px-2.5 py-0.5 text-[12px] font-bold text-azafran-800">
           <Pin className="size-3.5" aria-hidden /> Fijado
@@ -95,6 +109,7 @@ export function TarjetaNoticia({ noticia: n, compacta }: { noticia: Noticia; com
       <p className="mt-3 text-[13px] text-tinta-500">
         {n.autorNombre ?? 'La junta'} · {haceCuanto(n.fechaPublicacion ?? n.fechaCreacion!)}
       </p>
+      </div>
     </Link>
   )
 }
