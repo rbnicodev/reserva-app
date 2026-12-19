@@ -75,13 +75,18 @@ async function fetchConSesion(peticion: Request): Promise<Response> {
 
 export const api = createClient<paths>({ baseUrl: BASE, fetch: fetchConSesion })
 
-type Resultado<T> = { data?: { data?: T }; error?: unknown; response: Response }
+type Resultado<T> = { data?: { data?: T; pagination?: { hasMore?: boolean } }; error?: unknown; response: Response }
 
 /**
  * Devuelve `data` del envoltorio ApiResponse o lanza ErrorApi con el código y el mensaje del backend.
  * Uso: `const yo = await pedir(api.GET('/api/auth/me'))`
  */
 export async function pedir<T>(llamada: Promise<Resultado<T>>): Promise<T> {
+  return (await pedirPagina(llamada)).datos
+}
+
+/** Como `pedir`, pero también dice si hay más páginas (listados paginados). */
+export async function pedirPagina<T>(llamada: Promise<Resultado<T>>): Promise<{ datos: T; hayMas: boolean }> {
   let resultado: Resultado<T>
   try {
     resultado = await llamada
@@ -97,5 +102,5 @@ export async function pedir<T>(llamada: Promise<Resultado<T>>): Promise<T> {
       cuerpo?.message ?? 'Algo ha ido mal. Inténtalo de nuevo.',
     )
   }
-  return data?.data as T
+  return { datos: data?.data as T, hayMas: Boolean(data?.pagination?.hasMore) }
 }

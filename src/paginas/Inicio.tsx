@@ -3,6 +3,9 @@ import { ArrowUpRight } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { Logo, Patron } from '../componentes/marca'
 import { MODULOS, type Modulo } from '../app/modulos'
+import { P } from '../auth/permisos'
+import { TarjetaNoticia } from './tablon/Tablon'
+import { useUltimoAviso } from './tablon/api'
 
 function saludo(hora = new Date().getHours()) {
   if (hora >= 6 && hora < 14) return 'Buenos días'
@@ -18,6 +21,7 @@ export function Inicio() {
   const socio = disponibles.filter((m) => !m.administracion)
   const admin = disponibles.filter((m) => m.administracion)
   const nombre = (yo?.nombre ?? yo?.email ?? '').split(/[\s@]/)[0]
+  const { data: aviso } = useUltimoAviso(tiene(P.NOTICIAS_LISTAR))
 
   return (
     <>
@@ -45,6 +49,12 @@ export function Inicio() {
       </header>
 
       <main className="mx-auto max-w-lg px-5 pt-6 pb-8">
+        {aviso && (
+          <section className="mb-6 animate-entrar">
+            <h2 className="mb-2 px-1 font-sans text-[12px] font-bold tracking-[0.14em] text-tinta-500 uppercase">En el tablón</h2>
+            <TarjetaNoticia noticia={aviso} compacta />
+          </section>
+        )}
         {socio.length > 0 && <Rejilla modulos={socio} destacarPrimero />}
 
         {admin.length > 0 && (
