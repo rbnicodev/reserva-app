@@ -30,3 +30,6 @@ env.*
 /android/
 **/android/
 
+
+# TypeScript
+*.tsbuildinfo

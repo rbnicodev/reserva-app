@@ -1,0 +1,46 @@
+import { StrictMode } from 'react'
+import { createRoot } from 'react-dom/client'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import '@fontsource-variable/fraunces'
+import '@fontsource-variable/manrope'
+import './styles.css'
+import { AuthProvider } from './auth/AuthProvider'
+import { ConSesion } from './app/Estructura'
+import { MODULOS } from './app/modulos'
+import { Login } from './paginas/acceso/Login'
+import { CallbackOAuth, RecuperarContrasena, RestablecerContrasena } from './paginas/acceso/Recuperacion'
+import { Inicio } from './paginas/Inicio'
+import { Cuenta } from './paginas/Cuenta'
+import { EnConstruccion } from './paginas/EnConstruccion'
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: true } },
+})
+
+const router = createBrowserRouter([
+  { path: '/login', element: <Login /> },
+  { path: '/login/callback/:proveedor', element: <CallbackOAuth /> },
+  { path: '/recuperar-contrasena', element: <RecuperarContrasena /> },
+  // Ruta fija: el backend la usa en el email de recuperación
+  { path: '/restablecer-contrasena', element: <RestablecerContrasena /> },
+  {
+    element: <ConSesion />,
+    children: [
+      { index: true, element: <Inicio /> },
+      { path: 'cuenta', element: <Cuenta /> },
+      ...MODULOS.map((m) => ({ path: m.ruta.slice(1), element: <EnConstruccion modulo={m} /> })),
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
+])
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <QueryClientProvider client={queryClient}>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </QueryClientProvider>
+  </StrictMode>,
+)

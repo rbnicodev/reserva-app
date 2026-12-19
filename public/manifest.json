@@ -1,15 +1,14 @@
 {
   "short_name": "Aljawas",
-  "name": "Aljawas - Tu Aplicación Web",
+  "name": "Aljawas",
+  "description": "Reservas, mesas, tablón y pagos del local",
+  "lang": "es",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#000000",
+  "orientation": "portrait",
+  "background_color": "#161412",
+  "theme_color": "#161412",
   "icons": [
-    {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml"
-    }
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }
   ]
 }

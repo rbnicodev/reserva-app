@@ -1,48 +1,48 @@
-# 🌟 **Aljawas - Gestión de Reservas**  
+# Aljawas · app
 
-🚀 Aplicación web para gestionar reservas de manera sencilla.  
+Frontend de [aljawas-backend](https://github.com/rbnicodev/aljawas-backend). Pensado ante todo para el móvil.
 
-📍 **URL en producción:** [aljawas-a3504.web.app](https://aljawas-a3504.web.app)  
+**Stack:** React 19, Vite, TypeScript, Tailwind CSS 4, TanStack Query, React Router. El cliente de la API
+(`openapi-fetch`) se tipa con el contrato OpenAPI del backend.
 
-## 🛠 **Requisitos previos**  
-Antes de empezar, asegúrate de tener instalado:  
-- [Node.js](https://nodejs.org/) (recomendado v18+)  
-- [npm](https://www.npmjs.com/) o [pnpm](https://pnpm.io/) (opcional)  
+## Arrancar
 
-## 🚀 **Cómo arrancar el proyecto**  
-
-1️⃣ **Clona el repositorio:**  
-```bash
-git clone https://https://github.com/rbnicodev/reserva-app
-cd reserva-app
-```
-
-2️⃣ **Instala las dependencias:**  
 ```bash
 npm install
+npm run dev          # http://localhost:4321 (el backend debe estar en :8080)
 ```
-(O usa `pnpm install` si prefieres pnpm)  
 
-3️⃣ **Inicia el servidor de desarrollo:**  
+En desarrollo, Vite redirige `/api` al backend local, así que no hay CORS. En producción la URL del backend se
+indica con `VITE_API_URL`.
+
+## Tipos de la API
+
+`src/api/esquema.d.ts` se genera; no se edita a mano. Tras cambiar el backend:
+
 ```bash
-npm run dev
-```
-La aplicación estará disponible en `http://localhost:4321/` (o el puerto que use Astro).  
-
-## 📂 **Estructura del proyecto**  
-```
-/src
- ├── assets/         # Assets de la aplicación
- ├── components/     # Componentes reutilizables
- ├── layouts/        # Layouts de la aplicación
- ├── pages/          # Páginas principales de la app
- ├── styles/         # Archivos de estilos
+npm run api:types                                   # desde el backend arrancado
+OPENAPI=../aljawas-backend/app/target/openapi/openapi.json npm run api:types   # o desde un fichero
 ```
 
-## 🛠 **Extras y mejoras**  
-- ✅ Soporte para dispositivos móviles  
-- ✅ Uso de Bootstrap para un diseño limpio y responsive  
+`pedir(api.GET(...))` devuelve el `data` de la respuesta o lanza `ErrorApi` con el código y el mensaje del
+backend.
 
----
+## Estructura
 
-⚡ **Desarrollado con Astro** | 🚀 _Happy coding!_
+```
+src/
+  api/          cliente HTTP, renovación del token, tipos generados
+  auth/         sesión, AuthProvider (useAuth), permisos
+  app/          estructura (barra inferior), módulos y sus permisos
+  componentes/  UI común y marca (logo, celosía, ornamento)
+  paginas/      pantallas
+```
+
+## Diseño
+
+- Colores: tinta (negro cálido del logo), papel (marfil), azafrán (acento) y alheña (errores). Definidos en
+  `src/styles.css`.
+- Tipografías: Fraunces para títulos y Manrope para el texto.
+- Motivo: celosía de estrellas de ocho puntas (`Patron` en `componentes/marca.tsx`).
+- Móvil primero: barra de pestañas abajo, botones de 48 px como mínimo, campos de 16 px (iOS no hace zoom)
+  y márgenes de zona segura.
