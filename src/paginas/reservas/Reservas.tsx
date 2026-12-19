@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { Navigate } from 'react-router'
-import { CalendarCheck2, CalendarPlus, ChevronLeft, ChevronRight, Trash2 } from 'lucide-react'
+import { CalendarCheck2, CalendarPlus, ChevronLeft, ChevronRight, Trash2, UsersRound } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
 import { ErrorApi } from '../../api/cliente'
@@ -11,7 +11,10 @@ import { Aviso, Boton, Cargando, Tarjeta } from '../../componentes/ui'
 import {
   celdasDelMes, cuandoEs, deDia, diaSemanaCorto, fechaLarga, hoy, inicioDeMes, mesCorto, nombreMes, type Dia,
 } from '../../lib/fechas'
-import { useCancelar, useMisProximas, useReservar, useReservasDelMes, type ReservaDia } from './api'
+import {
+  useCancelar, useDiasComunes, useMarcarComun, useMisProximas, useQuitarComun, useReservar, useReservasDelMes,
+  type DiaComun, type ReservaDia,
+} from './api'
 
 const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 
@@ -68,7 +71,9 @@ function Calendario({ mes, setMes, miId, alElegir }: {
   alElegir: (d: Dia) => void
 }) {
   const { data: reservas, isLoading, isError, refetch } = useReservasDelMes(mes)
+  const { data: comunes } = useDiasComunes(mes)
   const porDia = useMemo(() => new Map((reservas ?? []).map((r) => [r.fechaReserva, r])), [reservas])
+  const comunPorDia = useMemo(() => new Map((comunes ?? []).map((c) => [c.fecha, c])), [comunes])
   const hoyDia = hoy()
   const mesActual = inicioDeMes(hoyDia)
   const toque = useRef<number | null>(null)
@@ -128,7 +133,7 @@ function Calendario({ mes, setMes, miId, alElegir }: {
               dia === null ? (
                 <span key={`h${i}`} />
               ) : (
-                <CeldaDia key={dia} dia={dia} reserva={porDia.get(dia)} miId={miId} hoyDia={hoyDia} alElegir={alElegir} />
+                <CeldaDia key={dia} dia={dia} reserva={porDia.get(dia)} comun={comunPorDia.get(dia)} miId={miId} hoyDia={hoyDia} alElegir={alElegir} />
               ),
             )}
           </div>
@@ -139,9 +144,10 @@ function Calendario({ mes, setMes, miId, alElegir }: {
   )
 }
 
-function CeldaDia({ dia, reserva, miId, hoyDia, alElegir }: {
+function CeldaDia({ dia, reserva, comun, miId, hoyDia, alElegir }: {
   dia: Dia
   reserva?: ReservaDia
+  comun?: DiaComun
   miId?: number
   hoyDia: Dia
   alElegir: (d: Dia) => void
@@ -150,23 +156,29 @@ function CeldaDia({ dia, reserva, miId, hoyDia, alElegir }: {
   const mia = reserva && reserva.usuarioId === miId
   const ocupado = reserva && !mia
   const numero = deDia(dia).getDate()
-  const etiqueta = `${fechaLarga(dia)}${mia ? ', reservado por ti' : ocupado ? `, reservado por ${reserva.usuarioNombre}` : pasado ? '' : ', libre'}`
+  const etiqueta = `${fechaLarga(dia)}${
+    comun ? `, día común: ${comun.titulo}`
+      : mia ? ', reservado por ti'
+      : ocupado ? `, reservado por ${reserva.usuarioNombre}`
+      : pasado ? '' : ', libre'}`
 
   return (
     <button
       type="button"
       role="gridcell"
       aria-label={etiqueta}
-      disabled={pasado && !reserva}
+      disabled={pasado && !reserva && !comun}
       onClick={() => alElegir(dia)}
       className={`relative grid aspect-square place-items-center rounded-2xl text-[16px] font-semibold transition-transform active:scale-90
         ${mia ? 'bg-azafran-400 text-tinta-900 shadow-[0_4px_10px_-4px_rgb(183_124_18/0.7)]' : ''}
         ${ocupado ? 'bg-tinta-900 text-papel-100' : ''}
-        ${!reserva && !pasado ? 'text-tinta-900 active:bg-tinta-900/5' : ''}
-        ${pasado ? (reserva ? 'opacity-55' : 'opacity-35') : ''}
+        ${comun ? 'bg-oliva-600 text-papel-50' : ''}
+        ${!reserva && !comun && !pasado ? 'text-tinta-900 active:bg-tinta-900/5' : ''}
+        ${pasado ? (reserva || comun ? 'opacity-55' : 'opacity-35') : ''}
         ${dia === hoyDia ? 'ring-2 ring-azafran-500 ring-inset' : ''}`}
     >
       {numero}
+      {comun && <UsersRound aria-hidden className="absolute bottom-1.5 size-2.5 text-papel-50/80" />}
       {ocupado && (
         <span aria-hidden className="absolute bottom-1.5 max-w-[80%] truncate text-[9px] leading-none font-bold text-azafran-300">
           {iniciales(reserva.usuarioNombre)}
@@ -180,10 +192,11 @@ function Leyenda() {
   const elementos = [
     { clase: 'bg-azafran-400', texto: 'Tuyo' },
     { clase: 'bg-tinta-900', texto: 'Ocupado' },
+    { clase: 'bg-oliva-600', texto: 'Común' },
     { clase: 'bg-papel-50 ring-1 ring-inset ring-tinta-900/20', texto: 'Libre' },
   ]
   return (
-    <ul className="mt-4 flex justify-center gap-5 text-[13px] text-tinta-600">
+    <ul className="mt-4 flex flex-wrap justify-center gap-x-4 gap-y-2 text-[13px] text-tinta-600">
       {elementos.map((e) => (
         <li key={e.texto} className="flex items-center gap-1.5">
           <span aria-hidden className={`size-3.5 rounded-md ${e.clase}`} />
@@ -199,9 +212,14 @@ function Leyenda() {
  * en un local entre amigos interesa saber quién estará y quién lo usó cada día.
  */
 function ReservasDelMes({ mes, miId, alElegir }: { mes: Dia; miId?: number; alElegir: (d: Dia) => void }) {
-  const { data } = useReservasDelMes(mes)
+  const { data: reservas } = useReservasDelMes(mes)
+  const { data: comunes } = useDiasComunes(mes)
   const hoyDia = hoy()
-  if (!data) return null
+  if (!reservas || !comunes) return null
+  const data: ({ tipo: 'reserva'; fecha: Dia; r: ReservaDia } | { tipo: 'comun'; fecha: Dia; c: DiaComun })[] = [
+    ...reservas.map((r) => ({ tipo: 'reserva' as const, fecha: r.fechaReserva, r })),
+    ...comunes.map((c) => ({ tipo: 'comun' as const, fecha: c.fecha, c })),
+  ].sort((a, b) => a.fecha.localeCompare(b.fecha))
 
   return (
     <section>
@@ -212,8 +230,32 @@ function ReservasDelMes({ mes, miId, alElegir }: { mes: Dia; miId?: number; alEl
         <p className="px-1 text-[15px] text-tinta-500">Nadie ha reservado este mes.</p>
       ) : (
         <Tarjeta className="divide-y divide-tinta-900/6 overflow-hidden">
-          {data.map((r) => {
-            const pasado = r.fechaReserva < hoyDia
+          {data.map((e) => {
+            const pasado = e.fecha < hoyDia
+            if (e.tipo === 'comun') {
+              return (
+                <button
+                  key={`c${e.c.id}`}
+                  type="button"
+                  onClick={() => alElegir(e.fecha)}
+                  className="flex min-h-16 w-full items-center gap-3.5 bg-oliva-50/60 px-4 py-3 text-left active:bg-oliva-50"
+                >
+                  <span className={`w-10 shrink-0 text-center ${pasado ? 'text-tinta-400' : 'text-tinta-900'}`}>
+                    <span className="block text-[11px] font-bold uppercase">{diaSemanaCorto(e.fecha)}</span>
+                    <span className="block font-display text-[22px] leading-none font-semibold">{deDia(e.fecha).getDate()}</span>
+                  </span>
+                  <span className={`grid size-10 shrink-0 place-items-center rounded-xl bg-oliva-600 text-papel-50 ${pasado ? 'opacity-50' : ''}`}>
+                    <UsersRound className="size-5" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className={`block truncate font-semibold ${pasado ? 'text-tinta-500' : ''}`}>{e.c.titulo}</span>
+                    <span className="block truncate text-[14px] text-oliva-600">Día común · todo el local</span>
+                  </span>
+                  {pasado && <span className="shrink-0 text-[12px] font-semibold text-tinta-400">Pasado</span>}
+                </button>
+              )
+            }
+            const r = e.r
             const mia = r.usuarioId === miId
             return (
               <button
@@ -304,21 +346,31 @@ function HojaDia({ dia, mes, alCerrar, alTerminar }: {
 }) {
   const { yo, tiene } = useAuth()
   const { data: reservas } = useReservasDelMes(dia ? inicioDeMes(dia) : mes)
+  const { data: comunes } = useDiasComunes(dia ? inicioDeMes(dia) : mes)
   const reserva = dia ? reservas?.find((r) => r.fechaReserva === dia) : undefined
+  const comun = dia ? comunes?.find((c) => c.fecha === dia) : undefined
   const reservar = useReservar()
   const cancelar = useCancelar()
+  const marcar = useMarcarComun()
+  const quitar = useQuitarComun()
   const [descripcion, setDescripcion] = useState('')
+  const [titulo, setTitulo] = useState('')
+  const [modo, setModo] = useState<'reservar' | 'comun'>('reservar')
   const [confirmando, setConfirmando] = useState(false)
   const pasado = dia !== undefined && dia < hoy()
   const mia = reserva?.usuarioId === yo?.usuario_id
   const gestiona = tiene(P.RESERVAS_EDITAR)
-  const error = reservar.error ?? cancelar.error
+  const error = reservar.error ?? cancelar.error ?? marcar.error ?? quitar.error
 
   function cerrar() {
     setDescripcion('')
+    setTitulo('')
+    setModo('reservar')
     setConfirmando(false)
     reservar.reset()
     cancelar.reset()
+    marcar.reset()
+    quitar.reset()
     alCerrar()
   }
 
@@ -328,7 +380,29 @@ function HojaDia({ dia, mes, alCerrar, alTerminar }: {
         <div className="space-y-4">
           {error && <Aviso>{error instanceof ErrorApi ? error.message : 'Algo ha ido mal.'}</Aviso>}
 
-          {reserva ? (
+          {comun ? (
+            <>
+              <div className="flex items-center gap-3.5 rounded-2xl bg-oliva-50 p-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-oliva-600 text-papel-50">
+                  <UsersRound className="size-5" aria-hidden />
+                </span>
+                <div className="min-w-0">
+                  <p className="font-semibold">{comun.titulo}</p>
+                  <p className="text-[14px] text-oliva-600">Día común para todo el local. No se puede reservar.</p>
+                </div>
+              </div>
+              {gestiona && !pasado && (
+                <Boton
+                  variante="secundario"
+                  bloque
+                  cargando={quitar.isPending}
+                  onClick={() => quitar.mutate(comun.id!, { onSuccess: () => alTerminar('El día vuelve a estar libre') })}
+                >
+                  Quitar día común
+                </Boton>
+              )}
+            </>
+          ) : reserva ? (
             <>
               <div className="flex items-center gap-3.5 rounded-2xl bg-papel-50 p-4">
                 <span
@@ -374,6 +448,39 @@ function HojaDia({ dia, mes, alCerrar, alTerminar }: {
             </>
           ) : pasado ? (
             <p className="text-tinta-500">Este día ya ha pasado.</p>
+          ) : gestiona && modo === 'comun' ? (
+            <form
+              className="space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault()
+                marcar.mutate({ fecha: dia, titulo: titulo.trim() }, { onSuccess: () => alTerminar('Día marcado como común') })
+              }}
+            >
+              <SelectorModo modo={modo} setModo={setModo} />
+              <p className="text-tinta-600">Nadie podrá reservarlo. Todos los socios verán el título en el calendario.</p>
+              <div>
+                <label htmlFor="titulo" className="mb-1.5 block text-[13px] font-semibold text-tinta-700">Título</label>
+                <input
+                  id="titulo"
+                  value={titulo}
+                  onChange={(e) => setTitulo(e.target.value)}
+                  maxLength={120}
+                  placeholder="Fiestas, reunión de junta…"
+                  className="block h-13 w-full rounded-2xl border-0 bg-papel-50 px-4 ring-1 ring-tinta-900/12 ring-inset
+                    placeholder:text-tinta-400 focus:ring-2 focus:ring-oliva-600 focus:outline-none"
+                />
+              </div>
+              <Boton
+                type="submit"
+                bloque
+                disabled={!titulo.trim()}
+                cargando={marcar.isPending}
+                className="!bg-oliva-600"
+                icono={<UsersRound className="size-5" aria-hidden />}
+              >
+                Marcar como día común
+              </Boton>
+            </form>
           ) : tiene(P.RESERVAS_CREAR) ? (
             <form
               className="space-y-4"
@@ -385,6 +492,7 @@ function HojaDia({ dia, mes, alCerrar, alTerminar }: {
                 )
               }}
             >
+              {gestiona && <SelectorModo modo={modo} setModo={setModo} />}
               <p className="text-tinta-600">El día está libre. Al reservarlo, el local queda para ti.</p>
               <div>
                 <label htmlFor="descripcion" className="mb-1.5 block text-[13px] font-semibold text-tinta-700">
@@ -410,6 +518,31 @@ function HojaDia({ dia, mes, alCerrar, alTerminar }: {
         </div>
       )}
     </Hoja>
+  )
+}
+
+/** Para quien gestiona: reservar el día para sí o marcarlo como común. */
+function SelectorModo({ modo, setModo }: { modo: 'reservar' | 'comun'; setModo: (m: 'reservar' | 'comun') => void }) {
+  const opciones = [
+    { id: 'reservar' as const, texto: 'Reservar' },
+    { id: 'comun' as const, texto: 'Día común' },
+  ]
+  return (
+    <div role="radiogroup" aria-label="Qué hacer con el día" className="grid grid-cols-2 gap-1 rounded-2xl bg-tinta-900/6 p-1">
+      {opciones.map((o) => (
+        <button
+          key={o.id}
+          type="button"
+          role="radio"
+          aria-checked={modo === o.id}
+          onClick={() => setModo(o.id)}
+          className={`min-h-11 rounded-xl text-[15px] font-semibold transition-colors
+            ${modo === o.id ? 'bg-papel-50 text-tinta-900 shadow-tarjeta' : 'text-tinta-500'}`}
+        >
+          {o.texto}
+        </button>
+      ))}
+    </div>
   )
 }
 

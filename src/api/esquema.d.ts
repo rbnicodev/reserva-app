@@ -775,7 +775,7 @@ export interface paths {
          * Crear
          * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god pasa siempre).
          */
-        post: operations["crear"];
+        post: operations["parametrosCrear"];
         delete?: never;
         options?: never;
         head?: never;
@@ -804,7 +804,7 @@ export interface paths {
          * Eliminar
          * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god pasa siempre).
          */
-        delete: operations["eliminar"];
+        delete: operations["parametrosEliminar"];
         options?: never;
         head?: never;
         patch?: never;
@@ -1086,6 +1086,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reservations/dias-comunes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.listar`, `reservations.crear` (el usuario god pasa siempre).
+         */
+        get: operations["diascomunesListar"];
+        put?: never;
+        /**
+         * Crear
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar` (el usuario god pasa siempre).
+         */
+        post: operations["diascomunesCrear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reservations/dias-comunes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Eliminar
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar` (el usuario god pasa siempre).
+         */
+        delete: operations["diascomunesEliminar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/users": {
         parameters: {
             query?: never;
@@ -1209,6 +1253,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseDiaComunDto: {
+            success: boolean;
+            data?: components["schemas"]["DiaComunDto"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseDisponibilidadTurnoResponse: {
             success: boolean;
             data?: components["schemas"]["DisponibilidadTurnoResponse"];
@@ -1219,6 +1270,13 @@ export interface components {
         ApiResponseFacturaResponseDto: {
             success: boolean;
             data?: components["schemas"]["FacturaResponseDto"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
+        ApiResponseListDiaComunDto: {
+            success: boolean;
+            data?: components["schemas"]["DiaComunDto"][];
             message: string;
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
@@ -1485,6 +1543,12 @@ export interface components {
             /** Format: int32 */
             postreId?: number;
         };
+        CrearDiaComunDto: {
+            fecha?: components["schemas"]["LocalDate"];
+            titulo?: string;
+            /** Format: int32 */
+            localId?: number;
+        };
         CrearParametroDto: {
             clave?: string;
             valor?: string;
@@ -1578,6 +1642,14 @@ export interface components {
             zonaHoraria?: string;
             idiomaPorDefecto?: string;
             moneda?: string;
+        };
+        DiaComunDto: {
+            /** Format: int32 */
+            id?: number;
+            /** Format: int32 */
+            localId?: number;
+            fecha?: components["schemas"]["LocalDate"];
+            titulo?: string;
         };
         DisponibilidadTurnoResponse: {
             /** Format: int64 */
@@ -4610,7 +4682,7 @@ export interface operations {
             };
         };
     };
-    crear: {
+    parametrosCrear: {
         parameters: {
             query?: {
                 localId?: number;
@@ -4787,7 +4859,7 @@ export interface operations {
             };
         };
     };
-    eliminar: {
+    parametrosEliminar: {
         parameters: {
             query?: {
                 localId?: number;
@@ -5688,6 +5760,163 @@ export interface operations {
             query?: {
                 motivo?: string;
             };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    diascomunesListar: {
+        parameters: {
+            query?: {
+                desde?: string;
+                hasta?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListDiaComunDto"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    diascomunesCrear: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrearDiaComunDto"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseDiaComunDto"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    diascomunesEliminar: {
+        parameters: {
+            query?: never;
             header?: never;
             path: {
                 id: number;
