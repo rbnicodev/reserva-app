@@ -286,78 +286,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/menus": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Listar Menus
-         * @description **Seguridad:** requiere alguno de estos permisos: `menus.listar` (el usuario god pasa siempre).
-         */
-        get: operations["listarMenus"];
-        put?: never;
-        /**
-         * Crear Menu
-         * @description **Seguridad:** requiere alguno de estos permisos: `menus.crear` (el usuario god pasa siempre).
-         */
-        post: operations["crearMenu"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/menus/local/{localId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Obtener Menus Local
-         * @description **Seguridad:** requiere alguno de estos permisos: `menus.listar` (el usuario god pasa siempre).
-         */
-        get: operations["obtenerMenusLocal"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/menus/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Obtener Menu
-         * @description **Seguridad:** requiere alguno de estos permisos: `menus.listar` (el usuario god pasa siempre).
-         */
-        get: operations["obtenerMenu"];
-        /**
-         * Actualizar Menu
-         * @description **Seguridad:** requiere alguno de estos permisos: `menus.editar` (el usuario god pasa siempre).
-         */
-        put: operations["actualizarMenu"];
-        post?: never;
-        /**
-         * Eliminar Menu
-         * @description **Seguridad:** requiere alguno de estos permisos: `menus.eliminar` (el usuario god pasa siempre).
-         */
-        delete: operations["eliminarMenu"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/mesas/parametros": {
         parameters: {
             query?: never;
@@ -478,6 +406,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mesas/programas/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Actualizar Programa
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         */
+        put: operations["actualizarPrograma"];
+        post?: never;
+        /**
+         * Eliminar Programa
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         */
+        delete: operations["eliminarPrograma"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/mesas/programas/{id}/turnos": {
         parameters: {
             query?: never;
@@ -491,7 +443,11 @@ export interface paths {
          */
         get: operations["turnosDePrograma"];
         put?: never;
-        post?: never;
+        /**
+         * Crear Turno
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         */
+        post: operations["crearTurno"];
         delete?: never;
         options?: never;
         head?: never;
@@ -562,6 +518,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/mesas/turnos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Actualizar Turno
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         */
+        put: operations["actualizarTurno"];
+        post?: never;
+        /**
+         * Eliminar Turno
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         */
+        delete: operations["eliminarTurno"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/mesas/turnos/{id}/disponibilidad": {
         parameters: {
             query?: never;
@@ -616,6 +596,26 @@ export interface paths {
         get: operations["menuDeTurno"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mesas/turnos/{id}/menu/copiar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Copiar Menu
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         */
+        post: operations["copiarMenu"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1322,13 +1322,6 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
-        ApiResponseListMenuResponseDto: {
-            success: boolean;
-            data?: components["schemas"]["MenuResponseDto"][];
-            message: string;
-            /** @description Solo en listados paginados (?page=&pageSize=) */
-            pagination?: components["schemas"]["Paginacion"];
-        };
         ApiResponseListNoticiaResponseDto: {
             success: boolean;
             data?: components["schemas"]["NoticiaResponseDto"][];
@@ -1450,13 +1443,6 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
-        ApiResponseMenuResponseDto: {
-            success: boolean;
-            data?: components["schemas"]["MenuResponseDto"];
-            message: string;
-            /** @description Solo en listados paginados (?page=&pageSize=) */
-            pagination?: components["schemas"]["Paginacion"];
-        };
         ApiResponseNoticiaResponseDto: {
             success: boolean;
             data?: components["schemas"]["NoticiaResponseDto"];
@@ -1570,6 +1556,10 @@ export interface components {
             /** Format: int32 */
             postreId?: number;
         };
+        CopiarMenuRequest: {
+            /** Format: int32 */
+            turnoOrigenId: number;
+        };
         CrearDiaComunDto: {
             fecha?: components["schemas"]["LocalDate"];
             titulo?: string;
@@ -1615,14 +1605,6 @@ export interface components {
             idiomaPorDefecto?: string;
             moneda?: string;
             codigo: string;
-        };
-        CreateMenuDto: {
-            /** Format: int32 */
-            localId: number;
-            nombre: string;
-            descripcion?: string;
-            precio: number;
-            imagenUrl?: string;
         };
         CreateNoticiaDto: {
             /** Format: int32 */
@@ -1798,19 +1780,6 @@ export interface components {
             precioNino?: number;
             platos?: components["schemas"]["PlatoMesaResponse"][];
         };
-        MenuResponseDto: {
-            /** Format: int32 */
-            id?: number;
-            /** Format: int32 */
-            localId?: number;
-            nombre?: string;
-            descripcion?: string;
-            precio?: number;
-            disponible?: boolean;
-            imagenUrl?: string;
-            fechaCreacion?: components["schemas"]["LocalDateTime"];
-            fechaActualizacion?: components["schemas"]["LocalDateTime"];
-        };
         NoticiaResponseDto: {
             /** Format: int32 */
             id?: number;
@@ -1979,6 +1948,11 @@ export interface components {
         RestablecerContrasenaRequest: {
             token?: string;
             password_nueva?: string;
+        };
+        TurnoMesaRequest: {
+            nombre: string;
+            fecha: components["schemas"]["LocalDate"];
+            horaInicio: components["schemas"]["LocalTime"];
         };
         TurnoMesaResponse: {
             /** Format: int32 */
@@ -2842,322 +2816,6 @@ export interface operations {
             };
         };
     };
-    listarMenus: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseListMenuResponseDto"];
-                };
-            };
-            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description Sin permisos para la operación (SIN_PERMISOS) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-        };
-    };
-    crearMenu: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateMenuDto"];
-            };
-        };
-        responses: {
-            /** @description Created */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseMenuResponseDto"];
-                };
-            };
-            /** @description Petición inválida */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description Sin permisos para la operación (SIN_PERMISOS) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-        };
-    };
-    obtenerMenusLocal: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                localId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseListMenuResponseDto"];
-                };
-            };
-            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description Sin permisos para la operación (SIN_PERMISOS) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-        };
-    };
-    obtenerMenu: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseMenuResponseDto"];
-                };
-            };
-            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description Sin permisos para la operación (SIN_PERMISOS) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-        };
-    };
-    actualizarMenu: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CreateMenuDto"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseMenuResponseDto"];
-                };
-            };
-            /** @description Petición inválida */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description Sin permisos para la operación (SIN_PERMISOS) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-        };
-    };
-    eliminarMenu: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseVoid"];
-                };
-            };
-            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description Sin permisos para la operación (SIN_PERMISOS) */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-        };
-    };
     obtenerParametros: {
         parameters: {
             query?: {
@@ -3715,6 +3373,115 @@ export interface operations {
             };
         };
     };
+    actualizarPrograma: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProgramaMesaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseProgramaMesaResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    eliminarPrograma: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
     turnosDePrograma: {
         parameters: {
             query?: never;
@@ -3733,6 +3500,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseListTurnoMesaResponse"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    crearTurno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnoMesaRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseTurnoMesaResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
                 };
             };
             /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
@@ -3973,6 +3802,115 @@ export interface operations {
             };
         };
     };
+    actualizarTurno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TurnoMesaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseTurnoMesaResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    eliminarTurno: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
     disponibilidad: {
         parameters: {
             query?: never;
@@ -4102,6 +4040,68 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseMenuMesaResponse"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    copiarMenu: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopiarMenuRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseMenuMesaResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
                 };
             };
             /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */

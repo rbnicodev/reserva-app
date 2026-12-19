@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { ChefHat, Eye, EyeOff, Pencil, Plus, Search, Trash2, UserPlus } from 'lucide-react'
+import { ChefHat, Copy, Eye, EyeOff, Pencil, Plus, Search, Trash2, UserPlus } from 'lucide-react'
 import { ErrorApi } from '../../api/cliente'
 import { Hoja } from '../../componentes/Hoja'
 import { Aviso, Boton, Campo, Cargando, Tarjeta } from '../../componentes/ui'
 import { euros } from '../../lib/dinero'
 import {
-  useBorrarPlato, useGuardarPlato, useGuardarPrecios, useReservasDeTurno, useSocios,
+  useBorrarPlato, useCopiarMenu, useGuardarPlato, useProximos, useGuardarPrecios, useReservasDeTurno, useSocios,
   type Menu, type Plato, type ReservaMesa, type TipoPlato, type TurnoProximo,
 } from './api'
 import { EditorReserva } from './EditorReserva'
@@ -196,10 +196,14 @@ function ElegirSocio({ abierta, yaApuntados, alCerrar, alElegir }: {
 /** Precios del menú y platos del turno. */
 export function GestionMenu({ turno, menu, notificar }: { turno: TurnoProximo; menu: Menu; notificar: (t: string) => void }) {
   const [plato, setPlato] = useState<Partial<Plato> & { tipo: TipoPlato }>()
+  const [copiando, setCopiando] = useState(false)
 
   return (
     <>
-      <Precios turnoId={turno.id!} menu={menu} notificar={notificar} />
+      <Boton variante="secundario" bloque icono={<Copy className="size-4" aria-hidden />} onClick={() => setCopiando(true)}>
+        Copiar menú de otro turno
+      </Boton>
+      <Precios key={`${menu.precioAdulto}-${menu.precioNino}`} turnoId={turno.id!} menu={menu} notificar={notificar} />
 
       {TIPOS.map(({ tipo, titulo }) => {
         const platos = (menu.platos ?? []).filter((p) => p.tipo === tipo)
@@ -243,6 +247,7 @@ export function GestionMenu({ turno, menu, notificar }: { turno: TurnoProximo; m
       })}
 
       <EditorPlato turnoId={turno.id!} plato={plato} alCerrar={() => setPlato(undefined)} notificar={notificar} />
+      <CopiarMenu turno={turno} abierta={copiando} alCerrar={() => setCopiando(false)} notificar={notificar} />
     </>
   )
 }
@@ -361,5 +366,49 @@ function FormPlato({ turnoId, plato, alCerrar, notificar }: {
         </p>
       )}
     </form>
+  )
+}
+
+/** Elige otro turno con menú y copia sus precios y platos a este. */
+function CopiarMenu({ turno, abierta, alCerrar, notificar }: {
+  turno: TurnoProximo
+  abierta: boolean
+  alCerrar: () => void
+  notificar: (t: string) => void
+}) {
+  const { data: proximos } = useProximos()
+  const copiar = useCopiarMenu(turno.id!)
+  const origenes = (proximos ?? []).filter((t) => t.id !== turno.id && t.platos)
+
+  return (
+    <Hoja abierta={abierta} alCerrar={alCerrar} titulo="Copiar menú de…">
+      {copiar.error && <Aviso>{copiar.error instanceof ErrorApi ? copiar.error.message : 'No se ha podido copiar.'}</Aviso>}
+      {origenes.length === 0 ? (
+        <p className="text-tinta-500">Ningún otro turno tiene menú todavía.</p>
+      ) : (
+        <>
+          <p className="mb-3 text-[15px] text-tinta-600">Se copian los precios y se añaden los platos que no tenga ya este turno.</p>
+          <ul className="max-h-[50dvh] divide-y divide-tinta-900/6 overflow-y-auto rounded-2xl bg-papel-50">
+            {origenes.map((t) => (
+              <li key={t.id}>
+                <button
+                  type="button"
+                  disabled={copiar.isPending}
+                  onClick={() => copiar.mutate(t.id!, { onSuccess: () => { alCerrar(); notificar('Menú copiado') } })}
+                  className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left active:bg-tinta-900/4 disabled:opacity-50"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-semibold">{t.nombre}</span>
+                    <span className="block text-[13px] text-tinta-500">
+                      {t.programaNombre} · {t.platos} platos · {euros(t.precioAdulto)}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </Hoja>
   )
 }

@@ -18,7 +18,7 @@ export function Cabecera({ titulo, volver, accion }: { titulo: string; volver?: 
             <ChevronLeft className="size-6" aria-hidden />
           </button>
         )}
-        <h1 className="flex-1 text-[30px] leading-tight font-semibold">{titulo}</h1>
+        <h1 className={`flex-1 leading-tight font-semibold ${titulo.length > 18 ? 'text-[24px]' : 'text-[30px]'}`}>{titulo}</h1>
         {accion}
       </div>
     </header>
