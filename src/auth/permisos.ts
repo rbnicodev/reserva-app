@@ -7,6 +7,8 @@ export const P = {
   MESAS_LISTAR: 'mesas.listar',
   MESAS_RESERVAR: 'mesas.reservar',
   MESAS_GESTIONAR: 'mesas.gestionar',
+  INVENTARIO_USAR: 'inventario.usar',
+  INVENTARIO_GESTIONAR: 'inventario.gestionar',
   MENUS_EDITAR: 'menus.editar',
   MENUS_LISTAR: 'menus.listar',
   NOTICIAS_LISTAR: 'news.listar',

@@ -28,6 +28,8 @@ import { Libro } from './paginas/pagos/Libro'
 import { Movimiento } from './paginas/pagos/Movimiento'
 import { Apuntar } from './paginas/pagos/Apuntar'
 import { Cobrar } from './paginas/pagos/Cobrar'
+import { Existencias } from './paginas/existencias/Existencias'
+import { GestionExistencias } from './paginas/existencias/Gestion'
 import { Socio, Socios } from './paginas/pagos/Socios'
 import { AjustesTesoreria } from './paginas/pagos/Ajustes'
 import { Socios as SociosLista } from './paginas/socios/Socios'
@@ -62,6 +64,8 @@ const router = createBrowserRouter([
       { path: 'tablon', element: <Tablon /> },
       { path: 'tablon/nueva', element: <NuevaNoticia /> },
       { path: 'tablon/:id', element: <NoticiaDetalle /> },
+      { path: 'existencias', element: <Existencias /> },
+      { path: 'existencias/gestion', element: <GestionExistencias /> },
       { path: 'pagos', element: <Pagos /> },
       { path: 'pagos/gasto', element: <ComunicarGasto /> },
       { path: 'pagos/tesoreria', element: <Tesoreria /> },
