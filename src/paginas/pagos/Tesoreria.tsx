@@ -1,15 +1,21 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
-import { BellRing, BookOpen, HandCoins, ChevronLeft, ChevronRight, Clock, FileDown, Plus, Settings2, UsersRound, Wallet } from 'lucide-react'
+import { BellRing, BookOpen, CalendarClock, HandCoins, ChevronLeft, ChevronRight, Clock, FileDown, Plus, Settings2, UsersRound, Wallet } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
 import { Cabecera } from '../../componentes/Cabecera'
 import { Patron } from '../../componentes/marca'
-import { Aviso, Cargando, FilaEnlace, Tarjeta } from '../../componentes/ui'
+import { Aviso, Boton, Campo, Cargando, FilaEnlace, Tarjeta } from '../../componentes/ui'
+import { Hoja } from '../../componentes/Hoja'
+import { hoy } from '../../lib/fechas'
 import { euros } from '../../lib/dinero'
-import { enviarAvisoDeudas, useAvisoDeudas, useResumen, type Resumen } from './api'
+import {
+  enviarAvisoDeudas, useAvisoDeudas, useCuentas, useDescartarPendiente, usePagarPendiente, usePagosPendientes, useResumen,
+  type PagoPendiente, type Resumen,
+} from './api'
+import { ErrorApi } from '../../api/cliente'
 import { EnvioAviso } from '../../componentes/EnvioAviso'
-import { conSigno, Seccion } from './comun'
+import { CampoImporte, conSigno, fechaCorta, leerImporte, Seccion, Selector, textoImporte } from './comun'
 
 /** Panel del tesorero: dinero en cuentas, deudas de socios, pendientes y resultado del año. */
 export function Tesoreria() {
@@ -50,6 +56,8 @@ export function Tesoreria() {
                 <ChevronRight className="size-5" aria-hidden />
               </Link>
             )}
+
+            <PagosPendientes />
 
             <div className="grid grid-cols-2 gap-3">
               <Link to="/pagos/socios" className="rounded-3xl bg-papel-50 p-4 shadow-tarjeta active:scale-[0.99]">
@@ -218,5 +226,98 @@ function AvisoDeudores() {
         alEnviar={() => void refetch()}
       />
     </Seccion>
+  )
+}
+
+/**
+ * Lo que el local debe y aún no ha pagado (alquiler del mes...): no ha salido de ninguna cuenta, así que el dinero
+ * que se ve arriba es el que hay de verdad. Al pagarlo se apunta el gasto con la cuenta, fecha e importe reales.
+ */
+function PagosPendientes() {
+  const { tiene } = useAuth()
+  const { data } = usePagosPendientes()
+  const [elegido, setElegido] = useState<PagoPendiente>()
+  if (!data?.length) return null
+  const total = data.reduce((t, p) => t + (p.importe ?? 0), 0)
+  const gestor = tiene(P.PAGOS_PROCESAR)
+  return (
+    <section aria-labelledby="pendiente-pagar">
+      <Tarjeta className="overflow-hidden">
+        <div className="flex items-center gap-3 bg-azafran-200/60 px-4 py-3">
+          <CalendarClock className="size-5 text-azafran-700" aria-hidden />
+          <h2 id="pendiente-pagar" className="flex-1 font-semibold">Pendiente de pagar</h2>
+          <span className="font-display text-[20px] font-semibold tabular-nums">{euros(total)}</span>
+        </div>
+        <ul className="divide-y divide-tinta-900/6">
+          {data.map((p) => (
+            <li key={p.id} className="flex min-h-15 items-center gap-3 px-4 py-2.5">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{p.concepto}</span>
+                <span className="block truncate text-[13px] text-tinta-500">
+                  {p.fecha && p.fecha < hoy() ? 'Desde el' : 'El'} {fechaCorta(p.fecha)}{p.cuentaNombre ? ` · ${p.cuentaNombre}` : ''}
+                </span>
+              </span>
+              <span className="font-semibold tabular-nums">{euros(p.importe)}</span>
+              {gestor && (
+                <button type="button" onClick={() => setElegido(p)}
+                  className="h-10 rounded-full bg-tinta-900 px-4 text-[14px] font-semibold text-papel-50 active:bg-tinta-800">
+                  Pagar
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Tarjeta>
+      <Hoja abierta={Boolean(elegido)} alCerrar={() => setElegido(undefined)} titulo={elegido?.concepto ?? 'Pagar'}>
+        {elegido && <PagarPendiente key={elegido.id} pago={elegido} alTerminar={() => setElegido(undefined)} />}
+      </Hoja>
+    </section>
+  )
+}
+
+function PagarPendiente({ pago, alTerminar }: { pago: PagoPendiente; alTerminar: () => void }) {
+  const pagar = usePagarPendiente()
+  const descartar = useDescartarPendiente()
+  const { data: cuentas } = useCuentas()
+  const [importe, setImporte] = useState(textoImporte(pago.importe))
+  const [cuentaId, setCuentaId] = useState(pago.cuentaId)
+  const [fecha, setFecha] = useState(hoy())
+  const [noSePaga, setNoSePaga] = useState(false)
+  const [motivo, setMotivo] = useState('')
+  const activas = cuentas?.filter((c) => c.activa) ?? []
+  const cuenta = cuentaId && activas.some((c) => c.id === cuentaId) ? cuentaId : activas[0]?.id
+  const valor = leerImporte(importe)
+  const error = pagar.error ?? descartar.error
+
+  if (noSePaga) {
+    return (
+      <div className="space-y-4">
+        {error && <Aviso>{error instanceof ErrorApi ? error.message : 'No se ha podido guardar.'}</Aviso>}
+        <p className="text-[14px] text-tinta-500">Deja de estar pendiente sin apuntar ningún gasto. El mes que viene se genera igual.</p>
+        <Campo etiqueta="Por qué" name="motivo" value={motivo} maxLength={255} onChange={(e) => setMotivo(e.target.value)}
+          placeholder="Este mes no lo han cobrado" />
+        <Boton bloque variante="peligro" disabled={!motivo.trim()} cargando={descartar.isPending}
+          onClick={() => descartar.mutate({ id: pago.id!, motivo: motivo.trim() }, { onSuccess: alTerminar })}>
+          Quitar de pendientes
+        </Boton>
+        <Boton bloque variante="fantasma" onClick={() => setNoSePaga(false)}>Volver</Boton>
+      </div>
+    )
+  }
+  return (
+    <div className="space-y-4">
+      {error && <Aviso>{error instanceof ErrorApi ? error.message : 'No se ha podido apuntar.'}</Aviso>}
+      <p className="text-[14px] text-tinta-500">Tocaba el {fechaCorta(pago.fecha)}. Al apuntarlo sale de la cuenta.</p>
+      <CampoImporte valor={importe} alCambiar={setImporte} etiqueta="Importe pagado" />
+      <Selector id="cuenta-pago" etiqueta="Sale de" valor={cuenta} alCambiar={(v) => setCuentaId(Number(v))}>
+        {activas.map((c) => <option key={c.id} value={c.id}>{c.nombre} · {euros(c.saldo)}</option>)}
+      </Selector>
+      <Campo etiqueta="Fecha del pago" name="fecha" type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+      <Boton bloque disabled={!valor || !cuenta || !fecha} cargando={pagar.isPending}
+        onClick={() => pagar.mutate({ id: pago.id!, importe: valor, cuentaId: cuenta!, fecha }, { onSuccess: alTerminar })}>
+        Apuntar pago de {euros(valor ?? 0)}
+      </Boton>
+      <Boton bloque variante="fantasma" onClick={() => setNoSePaga(true)}>Este mes no hay que pagarlo</Boton>
+    </div>
   )
 }

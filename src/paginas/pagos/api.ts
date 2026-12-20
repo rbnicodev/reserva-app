@@ -9,6 +9,7 @@ export type SocioSaldo = Esquemas['SocioSaldoResponse']
 export type Resumen = Esquemas['ResumenResponse']
 export type DatosMovimiento = Esquemas['MovimientoRequest']
 export type GastoFijo = Esquemas['GastoFijoResponse']
+export type PagoPendiente = Esquemas['PagoPendienteResponse']
 export type TipoMovimiento = 'INGRESO' | 'GASTO' | 'TRASPASO' | 'CARGO' | 'ABONO' | 'COBRO' | 'GASTO_SOCIO' | 'PAGO_SOCIO'
 
 const CLAVE = 'tesoreria'
@@ -228,6 +229,33 @@ export function useBorrarGastoFijo() {
   const invalidar = useInvalidar()
   return useMutation({
     mutationFn: (id: number) => pedir(api.DELETE('/api/tesoreria/gastos-fijos/{id}', { params: { path: { id } } })),
+    onSettled: invalidar,
+  })
+}
+
+/** Lo que el local debe pagar (gastos fijos no domiciliados) y aún no ha salido de ninguna cuenta. */
+export function usePagosPendientes(activo = true) {
+  return useQuery({
+    queryKey: [CLAVE, 'pagos-pendientes'],
+    enabled: activo,
+    queryFn: () => pedir(api.GET('/api/tesoreria/pagos-pendientes')),
+  })
+}
+
+export function usePagarPendiente() {
+  const invalidar = useInvalidar()
+  return useMutation({
+    mutationFn: ({ id, ...body }: Esquemas['PagarPendienteRequest'] & { id: number }) =>
+      pedir(api.POST('/api/tesoreria/pagos-pendientes/{id}/pagar', { params: { path: { id } }, body })),
+    onSettled: invalidar,
+  })
+}
+
+export function useDescartarPendiente() {
+  const invalidar = useInvalidar()
+  return useMutation({
+    mutationFn: ({ id, motivo }: { id: number; motivo: string }) =>
+      pedir(api.POST('/api/tesoreria/pagos-pendientes/{id}/descartar', { params: { path: { id } }, body: { motivo } })),
     onSettled: invalidar,
   })
 }

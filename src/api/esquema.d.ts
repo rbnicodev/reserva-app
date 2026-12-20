@@ -1660,6 +1660,66 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tesoreria/pagos-pendientes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pagos Pendientes
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar` (el usuario god pasa siempre).
+         */
+        get: operations["pagosPendientes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tesoreria/pagos-pendientes/{id}/descartar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Descartar Pendiente
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         */
+        post: operations["descartarPendiente"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tesoreria/pagos-pendientes/{id}/pagar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pagar Pendiente
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         */
+        post: operations["pagarPendiente"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tesoreria/resumen": {
         parameters: {
             query?: never;
@@ -1997,6 +2057,13 @@ export interface components {
         ApiResponseListNoticiaResponseDto: {
             success: boolean;
             data?: components["schemas"]["NoticiaResponseDto"][];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
+        ApiResponseListPagoPendienteResponse: {
+            success: boolean;
+            data?: components["schemas"]["PagoPendienteResponse"][];
             message: string;
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
@@ -2470,6 +2537,7 @@ export interface components {
             /** Format: int32 */
             dia: number;
             activo?: boolean;
+            pagoAutomatico?: boolean;
             esteMes?: boolean;
         };
         GastoFijoResponse: {
@@ -2490,6 +2558,7 @@ export interface components {
             dia?: number;
             desde?: string;
             activo?: boolean;
+            pagoAutomatico?: boolean;
             ultimoMes?: string;
         };
         GastoSocioRequest: {
@@ -2707,6 +2776,12 @@ export interface components {
             state?: string;
             dispositivo_id?: string;
         };
+        PagarPendienteRequest: {
+            fecha: components["schemas"]["LocalDate"];
+            /** Format: int32 */
+            cuentaId: number;
+            importe?: number;
+        };
         Paginacion: {
             /** Format: int64 */
             total?: number;
@@ -2715,6 +2790,22 @@ export interface components {
             /** Format: int32 */
             pageSize?: number;
             hasMore?: boolean;
+        };
+        PagoPendienteResponse: {
+            /** Format: int32 */
+            id?: number;
+            /** Format: int32 */
+            gastoFijoId?: number;
+            periodo?: string;
+            fecha?: components["schemas"]["LocalDate"];
+            concepto?: string;
+            importe?: number;
+            /** Format: int32 */
+            categoriaId?: number;
+            categoriaNombre?: string;
+            /** Format: int32 */
+            cuentaId?: number;
+            cuentaNombre?: string;
         };
         ParametroDto: {
             clave?: string;
@@ -8742,6 +8833,181 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["MotivoRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseMovimientoResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    pagosPendientes: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListPagoPendienteResponse"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    descartarPendiente: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MotivoRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    pagarPendiente: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PagarPendienteRequest"];
             };
         };
         responses: {
