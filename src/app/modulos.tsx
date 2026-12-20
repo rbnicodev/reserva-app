@@ -1,4 +1,4 @@
-import { CalendarDays, Megaphone, Settings2, UsersRound, UtensilsCrossed, Wallet, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Megaphone, Package, Settings2, UsersRound, UtensilsCrossed, Wallet, type LucideIcon } from 'lucide-react'
 import { P } from '../auth/permisos'
 
 export interface Modulo {
@@ -38,6 +38,13 @@ export const MODULOS: Modulo[] = [
     icono: Megaphone,
     permisos: [P.NOTICIAS_LISTAR],
     enBarra: true,
+  },
+  {
+    ruta: '/existencias',
+    titulo: 'Existencias',
+    resumen: 'Lo que gastas y repones del local',
+    icono: Package,
+    permisos: [P.INVENTARIO_USAR, P.INVENTARIO_GESTIONAR],
   },
   {
     ruta: '/pagos',

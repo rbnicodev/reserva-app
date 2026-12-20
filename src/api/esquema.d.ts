@@ -308,6 +308,194 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/inventario/movimientos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Movimientos
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar` (el usuario god pasa siempre).
+         */
+        get: operations["inventarioMovimientos"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventario/movimientos/{id}/anular": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Anular
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar` (el usuario god pasa siempre).
+         */
+        post: operations["inventarioAnular"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventario/pendientes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pendientes
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar` (el usuario god pasa siempre).
+         */
+        get: operations["pendientes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventario/productos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Productos
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar` (el usuario god pasa siempre).
+         */
+        get: operations["productos"];
+        put?: never;
+        /**
+         * Crear
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar` (el usuario god pasa siempre).
+         */
+        post: operations["inventarioCrear"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventario/productos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Actualizar
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar` (el usuario god pasa siempre).
+         */
+        put: operations["inventarioActualizar"];
+        post?: never;
+        /**
+         * Borrar
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar` (el usuario god pasa siempre).
+         */
+        delete: operations["borrar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventario/productos/{id}/compra": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Comprar
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar` (el usuario god pasa siempre).
+         */
+        post: operations["comprar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventario/productos/{id}/consumir": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Consumir
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar` (el usuario god pasa siempre).
+         */
+        post: operations["consumir"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventario/productos/{id}/recuento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Recontar
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar` (el usuario god pasa siempre).
+         */
+        post: operations["recontar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/inventario/productos/{id}/reponer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reponer
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar` (el usuario god pasa siempre).
+         */
+        post: operations["reponer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/locales": {
         parameters: {
             query?: never;
@@ -1547,7 +1735,7 @@ export interface paths {
          * Movimientos
          * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar` (el usuario god pasa siempre).
          */
-        get: operations["movimientos"];
+        get: operations["tesoreriaMovimientos"];
         put?: never;
         /**
          * Registrar
@@ -1613,7 +1801,7 @@ export interface paths {
          * Anular
          * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
          */
-        post: operations["anular"];
+        post: operations["tesoreriaAnular"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2047,6 +2235,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseListMovimientoInventarioResponse: {
+            success: boolean;
+            data?: components["schemas"]["MovimientoInventarioResponse"][];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseListMovimientoResponse: {
             success: boolean;
             data?: components["schemas"]["MovimientoResponse"][];
@@ -2075,6 +2270,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseListPendienteResponse: {
+            success: boolean;
+            data?: components["schemas"]["PendienteResponse"][];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseListPerfilDto: {
             success: boolean;
             data?: components["schemas"]["PerfilDto"][];
@@ -2085,6 +2287,13 @@ export interface components {
         ApiResponseListPlantillaTurnoResponse: {
             success: boolean;
             data?: components["schemas"]["PlantillaTurnoResponse"][];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
+        ApiResponseListProductoResponse: {
+            success: boolean;
+            data?: components["schemas"]["ProductoResponse"][];
             message: string;
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
@@ -2196,6 +2405,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseMovimientoInventarioResponse: {
+            success: boolean;
+            data?: components["schemas"]["MovimientoInventarioResponse"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseMovimientoResponse: {
             success: boolean;
             data?: components["schemas"]["MovimientoResponse"];
@@ -2234,6 +2450,13 @@ export interface components {
         ApiResponsePlatoMesaResponse: {
             success: boolean;
             data?: components["schemas"]["PlatoMesaResponse"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
+        ApiResponseProductoResponse: {
+            success: boolean;
+            data?: components["schemas"]["ProductoResponse"];
             message: string;
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
@@ -2329,6 +2552,13 @@ export interface components {
             password_actual?: string;
             password_nueva?: string;
         };
+        CantidadRequest: {
+            /** Format: int32 */
+            cantidad: number;
+            /** Format: int32 */
+            usuarioId?: number;
+            nota?: string;
+        };
         CargoMasivoRequest: {
             fecha: components["schemas"]["LocalDate"];
             concepto: string;
@@ -2374,6 +2604,17 @@ export interface components {
             principalId?: number;
             /** Format: int32 */
             postreId?: number;
+        };
+        CompraRequest: {
+            /** Format: int32 */
+            cantidad: number;
+            fecha?: components["schemas"]["LocalDate"];
+            importe?: number;
+            /** Format: int32 */
+            cuentaId?: number;
+            /** Format: int32 */
+            categoriaId?: number;
+            nota?: string;
         };
         Configuracion: {
             /** Format: int32 */
@@ -2698,6 +2939,37 @@ export interface components {
         MotivoRequest: {
             motivo: string;
         };
+        MovimientoInventarioResponse: {
+            /** Format: int32 */
+            id?: number;
+            /** Format: int32 */
+            productoId?: number;
+            productoNombre?: string;
+            unidad?: string;
+            tipo?: string;
+            /** Format: int32 */
+            cantidad?: number;
+            /** Format: int32 */
+            variacion?: number;
+            /** Format: int32 */
+            stockResultante?: number;
+            /** Format: int32 */
+            usuarioId?: number;
+            usuarioNombre?: string;
+            registradoPorNombre?: string;
+            fecha?: components["schemas"]["LocalDateTime"];
+            precioUnitario?: number;
+            /** Format: int32 */
+            pendiente?: number;
+            importePendiente?: number;
+            /** Format: int32 */
+            cubiertas?: number;
+            nota?: string;
+            anulado?: boolean;
+            /** Format: int32 */
+            movimientoTesoreriaId?: number;
+            deshacible?: boolean;
+        };
         MovimientoRequest: {
             tipo: string;
             fecha: components["schemas"]["LocalDate"];
@@ -2813,6 +3085,18 @@ export interface components {
             tipo?: string;
             tooltip?: string;
         };
+        PendienteResponse: {
+            /** Format: int32 */
+            usuarioId?: number;
+            usuarioNombre?: string;
+            /** Format: int32 */
+            productoId?: number;
+            productoNombre?: string;
+            unidad?: string;
+            /** Format: int32 */
+            unidades?: number;
+            importe?: number;
+        };
         PerfilDto: {
             /** Format: int32 */
             id?: number;
@@ -2862,6 +3146,34 @@ export interface components {
             precioMenuAdulto: number;
             precioMenuNino: number;
         };
+        ProductoRequest: {
+            nombre: string;
+            unidad?: string;
+            grupo?: string;
+            precio?: number;
+            /** Format: int32 */
+            stockMinimo?: number;
+            activo?: boolean;
+            /** Format: int32 */
+            stockInicial?: number;
+        };
+        ProductoResponse: {
+            /** Format: int32 */
+            id?: number;
+            nombre?: string;
+            unidad?: string;
+            grupo?: string;
+            precio?: number;
+            /** Format: int32 */
+            stock?: number;
+            /** Format: int32 */
+            stockMinimo?: number;
+            activo?: boolean;
+            bajoMinimo?: boolean;
+            /** Format: int32 */
+            miPendiente?: number;
+            miDeuda?: number;
+        };
         ProgramaMesaRequest: {
             nombre: string;
             fechaInicio: components["schemas"]["LocalDate"];
@@ -2873,6 +3185,11 @@ export interface components {
             localId?: number;
             nombre?: string;
             fechaInicio?: components["schemas"]["LocalDate"];
+        };
+        RecuentoRequest: {
+            /** Format: int32 */
+            stock: number;
+            nota?: string;
         };
         RecuperarContrasenaRequest: {
             email?: string;
@@ -3724,6 +4041,641 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseTestTokenResponse"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    inventarioMovimientos: {
+        parameters: {
+            query?: {
+                localId?: number;
+                page?: number;
+                pageSize?: number;
+                productoId?: number;
+                usuarioId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListMovimientoInventarioResponse"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    inventarioAnular: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseMovimientoInventarioResponse"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    pendientes: {
+        parameters: {
+            query?: {
+                localId?: number;
+                todos?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListPendienteResponse"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    productos: {
+        parameters: {
+            query?: {
+                inactivos?: boolean;
+                localId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListProductoResponse"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    inventarioCrear: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductoRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseProductoResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    inventarioActualizar: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductoRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseProductoResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    borrar: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    comprar: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompraRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseMovimientoInventarioResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    consumir: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CantidadRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseMovimientoInventarioResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    recontar: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecuentoRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseMovimientoInventarioResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    reponer: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CantidadRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseMovimientoInventarioResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
                 };
             };
             /** @description Error. El campo error trae el código estable (ver docs/API.md) */
@@ -8464,7 +9416,7 @@ export interface operations {
             };
         };
     };
-    movimientos: {
+    tesoreriaMovimientos: {
         parameters: {
             query?: {
                 anulados?: boolean;
@@ -8691,7 +9643,7 @@ export interface operations {
             };
         };
     };
-    anular: {
+    tesoreriaAnular: {
         parameters: {
             query?: {
                 localId?: number;
