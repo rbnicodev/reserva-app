@@ -8,6 +8,7 @@ export type Categoria = Esquemas['CategoriaResponse']
 export type SocioSaldo = Esquemas['SocioSaldoResponse']
 export type Resumen = Esquemas['ResumenResponse']
 export type DatosMovimiento = Esquemas['MovimientoRequest']
+export type GastoFijo = Esquemas['GastoFijoResponse']
 export type TipoMovimiento = 'INGRESO' | 'GASTO' | 'TRASPASO' | 'CARGO' | 'ABONO' | 'COBRO' | 'GASTO_SOCIO' | 'PAGO_SOCIO'
 
 const CLAVE = 'tesoreria'
@@ -201,6 +202,32 @@ export function useGuardarCuenta() {
       id
         ? pedir(api.PUT('/api/tesoreria/cuentas/{id}', { params: { path: { id } }, body }))
         : pedir(api.POST('/api/tesoreria/cuentas', { body })),
+    onSettled: invalidar,
+  })
+}
+
+export function useGastosFijos() {
+  return useQuery({
+    queryKey: [CLAVE, 'gastos-fijos'],
+    queryFn: () => pedir(api.GET('/api/tesoreria/gastos-fijos')),
+  })
+}
+
+export function useGuardarGastoFijo() {
+  const invalidar = useInvalidar()
+  return useMutation({
+    mutationFn: ({ id, ...body }: Esquemas['GastoFijoRequest'] & { id?: number }) =>
+      id
+        ? pedir(api.PUT('/api/tesoreria/gastos-fijos/{id}', { params: { path: { id } }, body }))
+        : pedir(api.POST('/api/tesoreria/gastos-fijos', { body })),
+    onSettled: invalidar,
+  })
+}
+
+export function useBorrarGastoFijo() {
+  const invalidar = useInvalidar()
+  return useMutation({
+    mutationFn: (id: number) => pedir(api.DELETE('/api/tesoreria/gastos-fijos/{id}', { params: { path: { id } } })),
     onSettled: invalidar,
   })
 }
