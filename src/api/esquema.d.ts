@@ -1408,6 +1408,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tesoreria/gastos-fijos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Gastos Fijos
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar` (el usuario god pasa siempre).
+         */
+        get: operations["gastosFijos"];
+        put?: never;
+        /**
+         * Crear Gasto Fijo
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         */
+        post: operations["crearGastoFijo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tesoreria/gastos-fijos/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Actualizar Gasto Fijo
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         */
+        put: operations["actualizarGastoFijo"];
+        post?: never;
+        /**
+         * Borrar Gasto Fijo
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         */
+        delete: operations["borrarGastoFijo"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tesoreria/mi-cuenta": {
         parameters: {
             query?: never;
@@ -1890,6 +1938,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseGastoFijoResponse: {
+            success: boolean;
+            data?: components["schemas"]["GastoFijoResponse"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseGenerarCuotasResponse: {
             success: boolean;
             data?: components["schemas"]["GenerarCuotasResponse"];
@@ -1914,6 +1969,13 @@ export interface components {
         ApiResponseListDiaComunDto: {
             success: boolean;
             data?: components["schemas"]["DiaComunDto"][];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
+        ApiResponseListGastoFijoResponse: {
+            success: boolean;
+            data?: components["schemas"]["GastoFijoResponse"][];
             message: string;
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
@@ -2395,6 +2457,40 @@ export interface components {
         };
         ExencionRequest: {
             exento: boolean;
+        };
+        GastoFijoRequest: {
+            concepto: string;
+            importe: number;
+            /** Format: int32 */
+            categoriaId: number;
+            /** Format: int32 */
+            usuarioId?: number;
+            /** Format: int32 */
+            cuentaId?: number;
+            /** Format: int32 */
+            dia: number;
+            activo?: boolean;
+            esteMes?: boolean;
+        };
+        GastoFijoResponse: {
+            /** Format: int32 */
+            id?: number;
+            concepto?: string;
+            importe?: number;
+            /** Format: int32 */
+            categoriaId?: number;
+            categoriaNombre?: string;
+            /** Format: int32 */
+            usuarioId?: number;
+            usuarioNombre?: string;
+            /** Format: int32 */
+            cuentaId?: number;
+            cuentaNombre?: string;
+            /** Format: int32 */
+            dia?: number;
+            desde?: string;
+            activo?: boolean;
+            ultimoMes?: string;
         };
         GastoSocioRequest: {
             fecha: components["schemas"]["LocalDate"];
@@ -7855,6 +7951,230 @@ export interface operations {
                     "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": unknown;
                     "application/pdf": unknown;
                 };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    gastosFijos: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListGastoFijoResponse"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    crearGastoFijo: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GastoFijoRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGastoFijoResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    actualizarGastoFijo: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GastoFijoRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseGastoFijoResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    borrarGastoFijo: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
             401: {

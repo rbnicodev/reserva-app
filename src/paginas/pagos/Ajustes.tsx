@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router'
-import { Minus, Plus, Wallet } from 'lucide-react'
+import { CalendarClock, Minus, Plus, Wallet } from 'lucide-react'
 import { ErrorApi } from '../../api/cliente'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
@@ -10,8 +10,8 @@ import { Aviso, Boton, Campo, Tarjeta } from '../../componentes/ui'
 import { euros } from '../../lib/dinero'
 import { nombreMes } from '../../lib/fechas'
 import {
-  useAvisoDeudas, useCategorias, useCuentas, useFijarAvisoDeudas, useFijarCuota, useGenerarCuotas, useGuardarCategoria, useGuardarCuenta, useResumen,
-  type Categoria, type Cuenta,
+  useAvisoDeudas, useBorrarGastoFijo, useCategorias, useGastosFijos, useGuardarGastoFijo, useSocios, useCuentas, useFijarAvisoDeudas, useFijarCuota, useGenerarCuotas, useGuardarCategoria, useGuardarCuenta, useResumen,
+  type Categoria, type Cuenta, type GastoFijo,
 } from './api'
 import { CampoImporte, Etiqueta, leerImporte, Seccion, Selector, textoImporte } from './comun'
 
@@ -22,6 +22,7 @@ export function AjustesTesoreria() {
   const { data: categorias } = useCategorias()
   const [cuenta, setCuenta] = useState<Cuenta | 'nueva'>()
   const [categoria, setCategoria] = useState<Categoria | 'nueva'>()
+  const [gastoFijo, setGastoFijo] = useState<GastoFijo | 'nuevo'>()
 
   if (!tiene(P.PAGOS_PROCESAR)) return <Navigate to="/pagos/tesoreria" replace />
 
@@ -31,6 +32,7 @@ export function AjustesTesoreria() {
       <Cabecera titulo="Ajustes de tesorería" volver />
       <main className="mx-auto max-w-lg space-y-7 px-5 pb-8">
         <Cuota />
+        <GastosFijos alElegir={setGastoFijo} />
         <DiaAvisoDeudas />
 
         <Seccion titulo="Cuentas" accion={<BotonAnadir onClick={() => setCuenta('nueva')} />}>
@@ -69,6 +71,10 @@ export function AjustesTesoreria() {
         </Seccion>
       </main>
 
+      <Hoja abierta={Boolean(gastoFijo)} alCerrar={() => setGastoFijo(undefined)}
+        titulo={gastoFijo === 'nuevo' ? 'Nuevo gasto fijo' : 'Gasto fijo'}>
+        <FormGastoFijo gasto={gastoFijo === 'nuevo' ? undefined : gastoFijo} alTerminar={() => setGastoFijo(undefined)} />
+      </Hoja>
       <Hoja abierta={Boolean(cuenta)} alCerrar={() => setCuenta(undefined)} titulo={cuenta === 'nueva' ? 'Nueva cuenta' : 'Cuenta'}>
         <FormCuenta cuenta={cuenta === 'nueva' ? undefined : cuenta} alTerminar={() => setCuenta(undefined)} />
       </Hoja>
@@ -186,7 +192,7 @@ function FormCuenta({ cuenta, alTerminar }: { cuenta?: Cuenta; alTerminar: () =>
         <option value="BANCO">Cuenta bancaria</option>
         <option value="OTRA">Otra</option>
       </Selector>
-      <CampoImporte valor={saldoInicial} alCambiar={setSaldoInicial} etiqueta="Saldo inicial"
+      <CampoImporte id="saldo-inicial" valor={saldoInicial} alCambiar={setSaldoInicial} etiqueta="Saldo inicial"
         ayuda="Lo que había al empezar a usar la app. Después, el saldo lo calculan los movimientos." />
       <Boton bloque disabled={!nombre.trim()} cargando={guardar.isPending && guardar.variables?.activa !== false}
         onClick={() => guardar.mutate({ id: cuenta?.id, nombre, tipo, saldoInicial: leerImporte(saldoInicial) ?? 0, activa: cuenta?.activa ?? true },
@@ -229,6 +235,168 @@ function FormCategoria({ categoria, alTerminar }: { categoria?: Categoria; alTer
         onClick={() => guardar.mutate({ id: categoria?.id, nombre, tipo, activa }, { onSuccess: alTerminar })}>
         Guardar
       </Boton>
+    </div>
+  )
+}
+
+const cuandoSeApunta = (dia?: number) => (dia && dia >= 31 ? 'el último día' : `el día ${dia}`)
+
+/** Gastos que se repiten cada mes: los paga un socio (se le abona) o el local desde una cuenta. */
+function GastosFijos({ alElegir }: { alElegir: (g: GastoFijo | 'nuevo') => void }) {
+  const { data } = useGastosFijos()
+  return (
+    <Seccion titulo="Gastos fijos" accion={<BotonAnadir onClick={() => alElegir('nuevo')} />}>
+      {data?.length ? (
+        <Tarjeta className="divide-y divide-tinta-900/6 overflow-hidden">
+          {data.map((g) => (
+            <button key={g.id} type="button" onClick={() => alElegir(g)}
+              className={`flex min-h-15 w-full items-center gap-3 px-4 py-3 text-left active:bg-tinta-900/4 ${g.activo ? '' : 'opacity-60'}`}>
+              <CalendarClock className="size-5 shrink-0 text-tinta-500" aria-hidden />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{g.concepto}</span>
+                <span className="block truncate text-[13px] text-tinta-500">
+                  {g.usuarioId ? `Lo paga ${g.usuarioNombre}` : `Sale de ${g.cuentaNombre}`} · {cuandoSeApunta(g.dia)}
+                </span>
+              </span>
+              {!g.activo && <Etiqueta>Pausado</Etiqueta>}
+              <span className="font-semibold tabular-nums">{euros(g.importe)}</span>
+            </button>
+          ))}
+        </Tarjeta>
+      ) : (
+        <p className="px-1 text-[14px] text-tinta-500">
+          Internet, alquiler, luz… Lo que se paga todos los meses se apunta solo. Si lo paga un socio, se le descuenta de lo que debe.
+        </p>
+      )}
+    </Seccion>
+  )
+}
+
+function FormGastoFijo({ gasto, alTerminar }: { gasto?: GastoFijo; alTerminar: () => void }) {
+  const guardar = useGuardarGastoFijo()
+  const borrar = useBorrarGastoFijo()
+  const { data: socios } = useSocios()
+  const { data: cuentas } = useCuentas()
+  const { data: categorias } = useCategorias()
+  const [concepto, setConcepto] = useState(gasto?.concepto ?? '')
+  const [importe, setImporte] = useState(textoImporte(gasto?.importe))
+  const [pagador, setPagador] = useState<'socio' | 'local'>(gasto?.cuentaId ? 'local' : 'socio')
+  const [usuarioId, setUsuarioId] = useState(gasto?.usuarioId)
+  const [cuentaId, setCuentaId] = useState(gasto?.cuentaId)
+  const [categoriaId, setCategoriaId] = useState(gasto?.categoriaId)
+  const [dia, setDia] = useState(gasto?.dia ?? 1)
+  const [activo, setActivo] = useState(gasto?.activo ?? true)
+  const [esteMes, setEsteMes] = useState(true)
+  const [confirmarBorrado, setConfirmarBorrado] = useState(false)
+
+  const activas = cuentas?.filter((c) => c.activa) ?? []
+  const cuenta = cuentaId ?? activas.find((c) => c.tipo === 'BANCO')?.id ?? activas[0]?.id
+  const valor = leerImporte(importe)
+  const valido = Boolean(concepto.trim() && valor && categoriaId && (pagador === 'socio' ? usuarioId : cuenta))
+  const error = guardar.error ?? borrar.error
+  const mes = new Date().toLocaleDateString('es-ES', { month: 'long' })
+
+  return (
+    <div className="space-y-4">
+      {error && <Aviso>{(error as ErrorApi).message}</Aviso>}
+      <Campo etiqueta="Concepto" name="concepto" value={concepto} maxLength={200} onChange={(e) => setConcepto(e.target.value)}
+        placeholder="Internet" />
+      <CampoImporte id="importe-fijo" valor={importe} alCambiar={setImporte} etiqueta="Importe al mes" />
+
+      <div>
+        <p className="mb-1.5 text-[13px] font-semibold text-tinta-700">Quién lo paga</p>
+        <div className="grid grid-cols-2 gap-2" role="group" aria-label="Quién lo paga">
+          {([['socio', 'Un socio'], ['local', 'El local']] as const).map(([clave, texto]) => (
+            <button key={clave} type="button" onClick={() => setPagador(clave)} aria-pressed={pagador === clave}
+              className={`h-11 rounded-full text-[14px] font-semibold
+                ${pagador === clave ? 'bg-tinta-900 text-papel-50' : 'bg-papel-50 text-tinta-700 ring-1 ring-tinta-900/10'}`}>
+              {texto}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1.5 text-[13px] text-tinta-500">
+          {pagador === 'socio'
+            ? 'Lo adelanta de su bolsillo: cada mes se le descuenta de lo que debe.'
+            : 'Sale cada mes de una cuenta del local (domiciliado, transferencia…).'}
+        </p>
+      </div>
+
+      {pagador === 'socio' ? (
+        <Selector id="socio" etiqueta="Socio" valor={usuarioId} alCambiar={(v) => setUsuarioId(v ? Number(v) : undefined)}>
+          <option value="">Elige un socio</option>
+          {socios?.filter((s) => s.activo || s.usuarioId === usuarioId).map((s) => (
+            <option key={s.usuarioId} value={s.usuarioId}>{s.nombre}</option>
+          ))}
+        </Selector>
+      ) : (
+        <Selector id="cuenta" etiqueta="Sale de" valor={cuenta} alCambiar={(v) => setCuentaId(Number(v))}>
+          {activas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+        </Selector>
+      )}
+
+      <Selector id="categoria" etiqueta="Categoría" valor={categoriaId} alCambiar={(v) => setCategoriaId(v ? Number(v) : undefined)}>
+        <option value="">Elige la categoría</option>
+        {categorias?.filter((c) => c.tipo === 'GASTO' && (c.activa || c.id === categoriaId)).map((c) => (
+          <option key={c.id} value={c.id}>{c.nombre}</option>
+        ))}
+      </Selector>
+
+      <div>
+        <p className="mb-1.5 text-[13px] font-semibold text-tinta-700">Se apunta cada mes</p>
+        <div className="flex items-center gap-3">
+          <button type="button" aria-label="Un día antes" disabled={dia <= 1} onClick={() => setDia(dia >= 31 ? 28 : dia - 1)}
+            className="grid size-11 place-items-center rounded-full bg-papel-50 ring-1 ring-tinta-900/12 disabled:opacity-30">
+            <Minus className="size-4" aria-hidden />
+          </button>
+          <span className="min-w-28 text-center font-semibold">{dia >= 31 ? 'El último día' : `El día ${dia}`}</span>
+          <button type="button" aria-label="Un día después" disabled={dia >= 31} onClick={() => setDia(dia >= 28 ? 31 : dia + 1)}
+            className="grid size-11 place-items-center rounded-full bg-papel-50 ring-1 ring-tinta-900/12 disabled:opacity-30">
+            <Plus className="size-4" aria-hidden />
+          </button>
+        </div>
+      </div>
+
+      {gasto ? (
+        <label className="flex min-h-12 items-center gap-3">
+          <input type="checkbox" checked={activo} onChange={(e) => setActivo(e.target.checked)} className="size-5 accent-tinta-900" />
+          <span>
+            <span className="block font-semibold">Activo</span>
+            <span className="block text-[13px] text-tinta-500">Desmárcalo para pausarlo sin borrarlo</span>
+          </span>
+        </label>
+      ) : (
+        <label className="flex min-h-12 items-center gap-3">
+          <input type="checkbox" checked={esteMes} onChange={(e) => setEsteMes(e.target.checked)} className="size-5 accent-tinta-900" />
+          <span>
+            <span className="block font-semibold">Apuntar ya el de {mes}</span>
+            <span className="block text-[13px] text-tinta-500">Desmárcalo si este mes ya está apuntado a mano</span>
+          </span>
+        </label>
+      )}
+      {gasto && <p className="text-[13px] text-tinta-500">Los cambios valen para los meses que vienen; lo ya apuntado no cambia.</p>}
+
+      <Boton bloque disabled={!valido} cargando={guardar.isPending}
+        onClick={() => guardar.mutate({
+          id: gasto?.id, concepto, importe: valor!, categoriaId: categoriaId!, dia, activo,
+          usuarioId: pagador === 'socio' ? usuarioId : undefined,
+          cuentaId: pagador === 'local' ? cuenta : undefined,
+          esteMes: gasto ? undefined : esteMes,
+        }, { onSuccess: alTerminar })}>
+        Guardar
+      </Boton>
+      {gasto && (confirmarBorrado ? (
+        <div className="rounded-2xl bg-alhena-50 p-4">
+          <p className="text-[14px]">Dejará de apuntarse. Lo de meses anteriores se queda en el libro.</p>
+          <div className="mt-3 flex gap-2">
+            <Boton variante="peligro" cargando={borrar.isPending} onClick={() => borrar.mutate(gasto.id!, { onSuccess: alTerminar })}>
+              Borrar
+            </Boton>
+            <Boton variante="fantasma" onClick={() => setConfirmarBorrado(false)}>Cancelar</Boton>
+          </div>
+        </div>
+      ) : (
+        <Boton variante="fantasma" bloque onClick={() => setConfirmarBorrado(true)}>Borrar gasto fijo</Boton>
+      ))}
     </div>
   )
 }

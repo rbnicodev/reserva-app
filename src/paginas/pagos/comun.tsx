@@ -242,7 +242,8 @@ export const leerImporte = (texto: string) => {
 }
 export const textoImporte = (n?: number) => (n ? String(n).replace('.', ',') : '')
 
-export function CampoImporte({ valor, alCambiar, etiqueta = 'Importe', ayuda }: {
+export function CampoImporte({ valor, alCambiar, etiqueta = 'Importe', ayuda, id = 'importe' }: {
+  id?: string
   valor: string
   alCambiar: (v: string) => void
   etiqueta?: string
@@ -250,10 +251,10 @@ export function CampoImporte({ valor, alCambiar, etiqueta = 'Importe', ayuda }: 
 }) {
   return (
     <div>
-      <label htmlFor="importe" className="mb-1.5 block text-[13px] font-semibold text-tinta-700">{etiqueta}</label>
+      <label htmlFor={id} className="mb-1.5 block text-[13px] font-semibold text-tinta-700">{etiqueta}</label>
       <div className="relative">
         <input
-          id="importe"
+          id={id}
           inputMode="decimal"
           autoComplete="off"
           placeholder="0,00"
