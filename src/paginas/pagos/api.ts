@@ -106,6 +106,18 @@ export function useSocio(id: number) {
   })
 }
 
+/** Cobros (no anulados) de un día, para la mesa de cobro. Con 100 basta: es más que socios hay. */
+export function useCobrosDelDia(fecha: string, activo = true) {
+  return useQuery({
+    queryKey: [CLAVE, 'cobros-del-dia', fecha],
+    enabled: activo,
+    queryFn: () =>
+      pedirPagina(api.GET('/api/tesoreria/movimientos', {
+        params: { query: { tipo: 'COBRO', desde: fecha, hasta: fecha, page: 1, pageSize: 100 } },
+      })).then((p) => p.datos ?? []),
+  })
+}
+
 /** Tras cualquier cambio se refresca todo lo de tesorería: saldos y listados dependen unos de otros. */
 function useInvalidar() {
   const qc = useQueryClient()

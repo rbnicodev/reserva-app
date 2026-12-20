@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
-import { BellRing, BookOpen, ChevronLeft, ChevronRight, Clock, FileDown, Plus, Settings2, UsersRound, Wallet } from 'lucide-react'
+import { BellRing, BookOpen, HandCoins, ChevronLeft, ChevronRight, Clock, FileDown, Plus, Settings2, UsersRound, Wallet } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
 import { Cabecera } from '../../componentes/Cabecera'
@@ -61,6 +61,19 @@ export function Tesoreria() {
                 <span className="mt-1 block font-display text-[26px] font-semibold tabular-nums">{euros(data.seDebeASocios)}</span>
               </Link>
             </div>
+
+            {tiene(P.PAGOS_PROCESAR) && (
+              <Link to="/pagos/cobrar" className="flex items-center gap-3 rounded-3xl bg-papel-50 p-4 shadow-tarjeta active:scale-[0.99]">
+                <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-oliva-50 text-oliva-600">
+                  <HandCoins className="size-5" aria-hidden />
+                </span>
+                <span className="flex-1">
+                  <span className="block font-semibold">Mesa de cobro</span>
+                  <span className="block text-[13px] text-tinta-500">Ve marcando a quien paga las cuotas</span>
+                </span>
+                <ChevronRight className="size-5 text-tinta-400" aria-hidden />
+              </Link>
+            )}
 
             {tiene(P.PAGOS_PROCESAR) && <AvisoDeudores />}
 
