@@ -16,6 +16,8 @@ type Norma = {
   /** Valores por los que saltan − y +; sin ellos el número se escribe y los botones suman de uno en uno. */
   valores?: number[]
   maximo: number
+  /** Por defecto 0; −1 suele significar «desactivado». */
+  minimo?: number
   mostrar: (n: number) => string
 }
 
@@ -35,6 +37,15 @@ const GRUPOS: { titulo: string; normas: Norma[] }[] = [
         valores: PLAZOS, maximo: 336, mostrar: horas },
       { clave: 'mesas.horas_limite_borrado', titulo: 'Anular una reserva', ayuda: 'Hasta cuándo puede el socio anularla.',
         valores: PLAZOS, maximo: 336, mostrar: horas },
+    ],
+  },
+  {
+    titulo: 'Reservas del local',
+    normas: [
+      { clave: 'reservas.dias_recordatorio_limpieza', titulo: 'Recordatorio de limpieza',
+        ayuda: 'Email a quien reservó para dejar el local limpio, recogido y con las existencias repuestas.',
+        valores: [-1, 0, 1, 2, 3, 4, 5, 7], minimo: -1, maximo: 7,
+        mostrar: (n) => (n < 0 ? 'No se envía' : n === 0 ? 'El mismo día' : n === 1 ? 'Al día siguiente' : `A los ${n} días`) },
     ],
   },
   {
@@ -112,7 +123,7 @@ function Contador({ norma, valor, cambiada, alCambiar }: {
         <p className="text-[13px] leading-snug text-tinta-500">{norma.ayuda}</p>
       </div>
       <div className="flex shrink-0 items-center gap-1.5">
-        <button type="button" className={boton} aria-label={`Menos: ${norma.titulo}`} disabled={menos == null || menos < 0}
+        <button type="button" className={boton} aria-label={`Menos: ${norma.titulo}`} disabled={menos == null || menos < (norma.minimo ?? 0)}
           onClick={() => menos != null && alCambiar(menos)}>
           <Minus className="size-4" aria-hidden />
         </button>
