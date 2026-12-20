@@ -77,7 +77,7 @@ export function Tesoreria() {
                 </span>
                 <span className="flex-1">
                   <span className="block font-semibold">Mesa de cobro</span>
-                  <span className="block text-[13px] text-tinta-500">Ve marcando a quien paga las cuotas</span>
+                  <span className="block text-[13px] text-tinta-500">Ve marcando a quien paga lo que debe</span>
                 </span>
                 <ChevronRight className="size-5 text-tinta-400" aria-hidden />
               </Link>
