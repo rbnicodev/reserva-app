@@ -253,3 +253,21 @@ export async function exportarContabilidad(formato: FormatoExportacion, desde: s
   const blob = await respuesta.blob()
   return new File([blob], nombre, { type: blob.type })
 }
+
+export function useAvisoDeudas(activo = true) {
+  return useQuery({
+    queryKey: [CLAVE, 'aviso-deudas'],
+    enabled: activo,
+    queryFn: () => pedir(api.GET('/api/tesoreria/aviso-deudas')),
+  })
+}
+
+export function useFijarAvisoDeudas() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (dia: number) => pedir(api.PUT('/api/tesoreria/aviso-deudas', { body: { dia } })),
+    onSuccess: (datos) => qc.setQueryData([CLAVE, 'aviso-deudas'], datos),
+  })
+}
+
+export const enviarAvisoDeudas = () => pedir(api.POST('/api/tesoreria/aviso-deudas/enviar'))

@@ -1064,6 +1064,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reservations/day/recordatorio-limpieza": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enviar Recordatorio Limpieza
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar` (el usuario god pasa siempre).
+         */
+        post: operations["enviarRecordatorioLimpieza"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reservations/day/usuario/{usuarioId}": {
         parameters: {
             query?: never;
@@ -1151,6 +1171,50 @@ export interface paths {
          * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar` (el usuario god pasa siempre).
          */
         delete: operations["diascomunesEliminar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tesoreria/aviso-deudas": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Aviso Deudas
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         */
+        get: operations["avisoDeudas"];
+        /**
+         * Fijar Aviso Deudas
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         */
+        put: operations["fijarAvisoDeudas"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/tesoreria/aviso-deudas/enviar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Enviar Aviso Deudas
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         */
+        post: operations["enviarAvisoDeudas"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1778,6 +1842,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseConfiguracion: {
+            success: boolean;
+            data?: components["schemas"]["Configuracion"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseCuentaResponse: {
             success: boolean;
             data?: components["schemas"]["CuentaResponse"];
@@ -2046,6 +2117,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseResultadoEnvio: {
+            success: boolean;
+            data?: components["schemas"]["ResultadoEnvio"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseResumenResponse: {
             success: boolean;
             data?: components["schemas"]["ResumenResponse"];
@@ -2093,6 +2171,10 @@ export interface components {
             categoriaId: number;
             /** Format: int32 */
             cuentaId?: number;
+        };
+        AvisoDeudasRequest: {
+            /** Format: int32 */
+            dia: number;
         };
         CambiarContrasenaRequest: {
             password_actual?: string;
@@ -2143,6 +2225,13 @@ export interface components {
             principalId?: number;
             /** Format: int32 */
             postreId?: number;
+        };
+        Configuracion: {
+            /** Format: int32 */
+            dia?: number;
+            ultimoEnvio?: components["schemas"]["LocalDateTime"];
+            /** Format: int32 */
+            ultimoEnviados?: number;
         };
         CopiarMenuRequest: {
             /** Format: int32 */
@@ -2635,6 +2724,12 @@ export interface components {
         RestablecerContrasenaRequest: {
             token?: string;
             password_nueva?: string;
+        };
+        ResultadoEnvio: {
+            /** Format: int32 */
+            enviados?: number;
+            /** Format: int32 */
+            fallidos?: number;
         };
         ResumenResponse: {
             /** Format: int32 */
@@ -6550,6 +6645,55 @@ export interface operations {
             };
         };
     };
+    enviarRecordatorioLimpieza: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseResultadoEnvio"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
     obtenerReservasUsuario: {
         parameters: {
             query?: {
@@ -6889,6 +7033,166 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    avisoDeudas: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseConfiguracion"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    fijarAvisoDeudas: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvisoDeudasRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseConfiguracion"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    enviarAvisoDeudas: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseResultadoEnvio"];
+                };
             };
             /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
             401: {
