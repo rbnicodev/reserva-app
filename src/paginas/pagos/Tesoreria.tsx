@@ -102,7 +102,7 @@ export function Tesoreria() {
           <FilaEnlace a="/pagos/libro" icono={<BookOpen className="size-5" />} titulo="Libro de movimientos" detalle="Todo lo apuntado, con filtros" />
           <FilaEnlace a="/pagos/socios" icono={<UsersRound className="size-5" />} titulo="Socios" detalle="Quién debe y cuánto" />
           <FilaEnlace a="/pagos/exportar" icono={<FileDown className="size-5" />} titulo="Exportar contabilidad" detalle="Excel o PDF para la gestoría" />
-          <FilaEnlace a="/pagos/ajustes" icono={<Settings2 className="size-5" />} titulo="Cuota, cuentas y categorías" />
+          <FilaEnlace a="/pagos/ajustes" icono={<Settings2 className="size-5" />} titulo="Cuota, gastos fijos y cuentas" />
         </Tarjeta>
       </main>
     </>
