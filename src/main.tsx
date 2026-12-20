@@ -27,6 +27,7 @@ import { Tesoreria } from './paginas/pagos/Tesoreria'
 import { Libro } from './paginas/pagos/Libro'
 import { Movimiento } from './paginas/pagos/Movimiento'
 import { Apuntar } from './paginas/pagos/Apuntar'
+import { Cobrar } from './paginas/pagos/Cobrar'
 import { Socio, Socios } from './paginas/pagos/Socios'
 import { AjustesTesoreria } from './paginas/pagos/Ajustes'
 import { Socios as SociosLista } from './paginas/socios/Socios'
@@ -67,6 +68,7 @@ const router = createBrowserRouter([
       { path: 'pagos/libro', element: <Libro /> },
       { path: 'pagos/movimientos/:id', element: <Movimiento /> },
       { path: 'pagos/apuntar', element: <Apuntar /> },
+      { path: 'pagos/cobrar', element: <Cobrar /> },
       { path: 'pagos/socios', element: <Socios /> },
       { path: 'pagos/socios/:id', element: <Socio /> },
       { path: 'pagos/ajustes', element: <AjustesTesoreria /> },
