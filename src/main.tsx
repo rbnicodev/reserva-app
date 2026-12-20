@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, Navigate, RouterProvider } from 'react-router'
+import { ErrorApi } from './api/cliente'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import '@fontsource-variable/fraunces'
 import '@fontsource-variable/manrope'
@@ -41,7 +42,14 @@ import { Normas } from './paginas/ajustes/Normas'
 import { Perfiles } from './paginas/ajustes/Perfiles'
 
 const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, refetchOnWindowFocus: true } },
+  defaultOptions: {
+    queries: {
+      staleTime: 30_000,
+      refetchOnWindowFocus: true,
+      // Un 4xx no se arregla reintentando (permisos, datos no válidos…): mejor avisar al momento
+      retry: (fallos, error) => fallos < 2 && !(error instanceof ErrorApi && error.estado >= 400 && error.estado < 500),
+    },
+  },
 })
 
 const router = createBrowserRouter([
