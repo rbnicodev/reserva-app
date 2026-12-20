@@ -1,9 +1,10 @@
 import { useMemo, useRef, useState } from 'react'
 import { Navigate } from 'react-router'
-import { CalendarCheck2, CalendarPlus, ChevronLeft, ChevronRight, Trash2, UsersRound } from 'lucide-react'
+import { CalendarCheck2, CalendarPlus, ChevronLeft, ChevronRight, Sparkles, Trash2, UsersRound } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
-import { ErrorApi } from '../../api/cliente'
+import { api, ErrorApi, pedir } from '../../api/cliente'
+import { EnvioAviso } from '../../componentes/EnvioAviso'
 import { Cabecera } from '../../componentes/Cabecera'
 import { Hoja } from '../../componentes/Hoja'
 import { Patron } from '../../componentes/marca'
@@ -38,6 +39,15 @@ export function Reservas() {
         <Calendario mes={mes} setMes={setMes} miId={yo?.usuario_id} alElegir={setSeleccionado} />
         <MisProximas alElegir={(d) => { setMes(inicioDeMes(d)); setSeleccionado(d) }} />
         <ReservasDelMes mes={mes} miId={yo?.usuario_id} alElegir={setSeleccionado} />
+        {tiene(P.RESERVAS_EDITAR) && (
+          <EnvioAviso
+            icono={<Sparkles className="size-5" aria-hidden />}
+            titulo="Recordatorio de limpieza"
+            descripcion="Email a quien tuvo el local estos últimos 7 días y aún no lo recibió: dejarlo limpio, recogido y con las existencias repuestas. También sale solo, según las normas."
+            pregunta="¿Enviar ya el recordatorio a quien tuvo el local estos días?"
+            enviar={() => pedir(api.POST('/api/reservations/day/recordatorio-limpieza'))}
+          />
+        )}
       </main>
 
       <HojaDia

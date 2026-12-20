@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Navigate } from 'react-router'
-import { Plus, Wallet } from 'lucide-react'
+import { Minus, Plus, Wallet } from 'lucide-react'
 import { ErrorApi } from '../../api/cliente'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
@@ -10,7 +10,7 @@ import { Aviso, Boton, Campo, Tarjeta } from '../../componentes/ui'
 import { euros } from '../../lib/dinero'
 import { nombreMes } from '../../lib/fechas'
 import {
-  useCategorias, useCuentas, useFijarCuota, useGenerarCuotas, useGuardarCategoria, useGuardarCuenta, useResumen,
+  useAvisoDeudas, useCategorias, useCuentas, useFijarAvisoDeudas, useFijarCuota, useGenerarCuotas, useGuardarCategoria, useGuardarCuenta, useResumen,
   type Categoria, type Cuenta,
 } from './api'
 import { CampoImporte, Etiqueta, leerImporte, Seccion, Selector, textoImporte } from './comun'
@@ -31,6 +31,7 @@ export function AjustesTesoreria() {
       <Cabecera titulo="Ajustes de tesorería" volver />
       <main className="mx-auto max-w-lg space-y-7 px-5 pb-8">
         <Cuota />
+        <DiaAvisoDeudas />
 
         <Seccion titulo="Cuentas" accion={<BotonAnadir onClick={() => setCuenta('nueva')} />}>
           <Tarjeta className="divide-y divide-tinta-900/6 overflow-hidden">
@@ -126,6 +127,46 @@ function Cuota() {
             </Boton>
           )}
         </div>
+      </Tarjeta>
+    </Seccion>
+  )
+}
+
+const textoDia = (d: number) => (d <= 0 ? 'No se envía' : d >= 31 ? 'Último día' : `Día ${d}`)
+
+function DiaAvisoDeudas() {
+  const { data } = useAvisoDeudas()
+  const fijar = useFijarAvisoDeudas()
+  const [dia, setDia] = useState<number>()
+  const actual = data?.dia ?? 0
+  const valor = dia ?? actual
+  const boton = 'grid size-11 place-items-center rounded-full bg-papel-200/80 active:bg-papel-200 disabled:opacity-30'
+  // De 1 a 28 existen todos los meses; después, «último día» (31)
+  const menos = valor >= 31 ? 28 : valor - 1
+  const mas = valor >= 28 ? 31 : valor + 1
+  return (
+    <Seccion titulo="Aviso de deudas">
+      <Tarjeta className="space-y-4 p-5">
+        <p className="text-[14px] leading-snug text-tinta-600">
+          Ese día de cada mes se envía un email a cada socio que debe dinero con lo que tiene pendiente.
+        </p>
+        {fijar.error && <Aviso>{(fijar.error as ErrorApi).message}</Aviso>}
+        <div className="flex items-center justify-between gap-3">
+          <button type="button" className={boton} aria-label="Día anterior" disabled={valor <= 0} onClick={() => setDia(menos)}>
+            <Minus className="size-4" aria-hidden />
+          </button>
+          <span className={`font-display text-[22px] font-semibold ${valor !== actual ? 'text-azafran-700' : ''}`} aria-live="polite">
+            {textoDia(valor)}
+          </span>
+          <button type="button" className={boton} aria-label="Día siguiente" disabled={valor >= 31} onClick={() => setDia(mas)}>
+            <Plus className="size-4" aria-hidden />
+          </button>
+        </div>
+        {valor !== actual && (
+          <Boton bloque cargando={fijar.isPending} onClick={() => fijar.mutate(valor, { onSuccess: () => setDia(undefined) })}>
+            Guardar
+          </Boton>
+        )}
       </Tarjeta>
     </Seccion>
   )
