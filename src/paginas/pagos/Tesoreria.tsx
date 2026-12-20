@@ -1,13 +1,14 @@
 import { useState } from 'react'
 import { Link, Navigate } from 'react-router'
-import { BookOpen, ChevronLeft, ChevronRight, Clock, FileDown, Plus, Settings2, UsersRound, Wallet } from 'lucide-react'
+import { BellRing, BookOpen, ChevronLeft, ChevronRight, Clock, FileDown, Plus, Settings2, UsersRound, Wallet } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
 import { Cabecera } from '../../componentes/Cabecera'
 import { Patron } from '../../componentes/marca'
 import { Aviso, Cargando, FilaEnlace, Tarjeta } from '../../componentes/ui'
 import { euros } from '../../lib/dinero'
-import { useResumen, type Resumen } from './api'
+import { enviarAvisoDeudas, useAvisoDeudas, useResumen, type Resumen } from './api'
+import { EnvioAviso } from '../../componentes/EnvioAviso'
 import { conSigno, Seccion } from './comun'
 
 /** Panel del tesorero: dinero en cuentas, deudas de socios, pendientes y resultado del año. */
@@ -60,6 +61,8 @@ export function Tesoreria() {
                 <span className="mt-1 block font-display text-[26px] font-semibold tabular-nums">{euros(data.seDebeASocios)}</span>
               </Link>
             </div>
+
+            {tiene(P.PAGOS_PROCESAR) && <AvisoDeudores />}
 
             <Seccion
               titulo="Resultado del año"
@@ -175,5 +178,32 @@ function Barras({ titulo, lineas, maximo, color, anio }: {
         ))}
       </ul>
     </div>
+  )
+}
+
+/** Aviso por email a quien debe dinero: sale solo el día configurado, o ahora a mano. */
+function AvisoDeudores() {
+  const { data, refetch } = useAvisoDeudas()
+  const dia = data?.dia ?? 0
+  const cuando = dia <= 0 ? 'El envío automático está desactivado.'
+    : dia >= 31 ? 'Sale solo el último día de cada mes.' : `Sale solo el día ${dia} de cada mes.`
+  const ultimo = data?.ultimoEnvio
+    ? `Último: ${new Date(data.ultimoEnvio).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}`
+      + (data.ultimoEnviados != null ? ` (${data.ultimoEnviados} ${data.ultimoEnviados === 1 ? 'socio' : 'socios'})` : '')
+    : undefined
+  return (
+    <Seccion titulo="Avisos">
+      <EnvioAviso
+        icono={<BellRing className="size-5" aria-hidden />}
+        titulo="Avisar a los deudores"
+        descripcion={<>
+          <p>Email a cada socio que debe dinero con lo que tiene pendiente. {cuando}</p>
+          {ultimo && <p className="mt-1 text-[13px] text-tinta-500">{ultimo}</p>}
+        </>}
+        pregunta="¿Enviar ya el aviso a todos los socios que deben dinero?"
+        enviar={enviarAvisoDeudas}
+        alEnviar={() => void refetch()}
+      />
+    </Seccion>
   )
 }
