@@ -14,6 +14,7 @@ const FILTROS: { clave: string; texto: string; filtro: Partial<FiltroLibro> }[] 
   { clave: 'INGRESO', texto: 'Ingresos', filtro: { tipo: 'INGRESO' } },
   { clave: 'COBRO', texto: 'Cobros', filtro: { tipo: 'COBRO' } },
   { clave: 'CARGO', texto: 'Cargos', filtro: { tipo: 'CARGO' } },
+  { clave: 'ABONO', texto: 'Abonos', filtro: { tipo: 'ABONO' } },
   { clave: 'GASTO_SOCIO', texto: 'Gastos de socios', filtro: { tipo: 'GASTO_SOCIO' } },
   { clave: 'TRASPASO', texto: 'Traspasos', filtro: { tipo: 'TRASPASO' } },
 ]

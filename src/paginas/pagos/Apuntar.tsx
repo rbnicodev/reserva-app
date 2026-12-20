@@ -18,12 +18,15 @@ const OPCIONES: { tipo: TipoMovimiento; texto: string; ayuda: string }[] = [
   { tipo: 'GASTO', texto: 'Gasto', ayuda: 'Sale dinero de una cuenta' },
   { tipo: 'INGRESO', texto: 'Ingreso', ayuda: 'Entra dinero que no es de un socio' },
   { tipo: 'CARGO', texto: 'Cargo', ayuda: 'Un pago puntual que deben uno o varios socios' },
+  { tipo: 'ABONO', texto: 'Abono', ayuda: 'Rebaja lo que deben uno o varios socios (sobrante de una derrama, descuento, cargo de más). No mueve dinero: a quien ya pagó le queda a favor' },
   { tipo: 'PAGO_SOCIO', texto: 'Devolución', ayuda: 'Se devuelve dinero a un socio' },
   { tipo: 'TRASPASO', texto: 'Traspaso', ayuda: 'Mover dinero entre cuentas' },
 ]
 
 const CON_CUENTA: TipoMovimiento[] = ['COBRO', 'GASTO', 'INGRESO', 'PAGO_SOCIO', 'TRASPASO']
 const CON_SOCIO: TipoMovimiento[] = ['COBRO', 'PAGO_SOCIO']
+/** Se apuntan a uno, varios o todos los socios de una vez y llevan categoría de ingreso. */
+const A_VARIOS: TipoMovimiento[] = ['CARGO', 'ABONO']
 
 export function Apuntar() {
   const { tiene } = useAuth()
@@ -32,7 +35,7 @@ export function Apuntar() {
   const [tipo, setTipo] = useState<TipoMovimiento>((params.get('tipo') as TipoMovimiento) || 'COBRO')
   const [socioId, setSocioId] = useState<number | undefined>(Number(params.get('socio')) || undefined)
   const [destinatarios, setDestinatarios] = useState<number[] | 'todos'>(
-    params.get('tipo') === 'CARGO' && params.get('socio') ? [Number(params.get('socio'))] : 'todos',
+    A_VARIOS.includes(params.get('tipo') as TipoMovimiento) && params.get('socio') ? [Number(params.get('socio'))] : 'todos',
   )
   const [elegir, setElegir] = useState(false)
   const [importe, setImporte] = useState('')
@@ -57,7 +60,7 @@ export function Apuntar() {
   const tipoCategoria = tipo === 'GASTO' ? 'GASTO' : 'INGRESO'
   const opcionesCategoria = categorias?.filter((c) => c.tipo === tipoCategoria && c.activa) ?? []
   const categoria = categoriaId
-    ?? (tipo === 'CARGO' ? opcionesCategoria.find((c) => c.codigo === 'APORTACIONES')?.id : undefined)
+    ?? (A_VARIOS.includes(tipo) ? opcionesCategoria.find((c) => c.codigo === 'APORTACIONES')?.id : undefined)
   const valor = leerImporte(importe)
 
   const conceptoPorDefecto = useMemo(() => {
@@ -72,8 +75,8 @@ export function Apuntar() {
     && (!CON_CUENTA.includes(tipo) || cuenta)
     && (tipo !== 'TRASPASO' || (destinoId && destinoId !== cuenta))
     && (!CON_SOCIO.includes(tipo) || socioId)
-    && (!['GASTO', 'INGRESO', 'CARGO'].includes(tipo) || categoria)
-    && (tipo !== 'CARGO' || destinatarios === 'todos' || destinatarios.length > 0))
+    && (!['GASTO', 'INGRESO', ...A_VARIOS].includes(tipo) || categoria)
+    && (!A_VARIOS.includes(tipo) || destinatarios === 'todos' || destinatarios.length > 0))
 
   if (!tiene(P.PAGOS_PROCESAR)) return <Navigate to="/pagos" replace />
 
@@ -96,9 +99,9 @@ export function Apuntar() {
   function guardar() {
     if (!valor) return
     const volver = () => navigate(-1)
-    if (tipo === 'CARGO') {
+    if (A_VARIOS.includes(tipo)) {
       cargar.mutate(
-        { fecha, concepto: textoConcepto, notas, importe: valor, categoriaId: categoria,
+        { abono: tipo === 'ABONO', fecha, concepto: textoConcepto, notas, importe: valor, categoriaId: categoria,
           usuarioIds: destinatarios === 'todos' ? undefined : destinatarios },
         { onSuccess: volver },
       )
@@ -152,7 +155,7 @@ export function Apuntar() {
             </Selector>
           )}
 
-          {tipo === 'CARGO' && (
+          {A_VARIOS.includes(tipo) && (
             <button type="button" onClick={() => setElegir(true)}
               className="flex min-h-14 w-full items-center gap-3 rounded-2xl bg-papel-50 px-4 text-left ring-1 ring-tinta-900/12">
               <UsersRound className="size-5 text-tinta-500" aria-hidden />
@@ -167,12 +170,12 @@ export function Apuntar() {
           )}
 
           <CampoImporte valor={importe} alCambiar={setImporte}
-            etiqueta={tipo === 'CARGO' ? 'Importe por socio' : 'Importe'}
-            ayuda={tipo === 'CARGO' && valor && numDestinatarios > 1 ? `Total: ${euros(valor * numDestinatarios)}` : undefined} />
+            etiqueta={A_VARIOS.includes(tipo) ? 'Importe por socio' : 'Importe'}
+            ayuda={A_VARIOS.includes(tipo) && valor && numDestinatarios > 1 ? `Total: ${euros(valor * numDestinatarios)}` : undefined} />
 
           <Campo etiqueta="Concepto" name="concepto" value={textoConcepto} maxLength={255}
             onChange={(e) => setConcepto(e.target.value)}
-            placeholder={tipo === 'GASTO' ? 'Recibo de la luz' : tipo === 'CARGO' ? 'Lotería de Navidad' : tipo === 'INGRESO' ? 'Donativo' : ''} />
+            placeholder={tipo === 'GASTO' ? 'Recibo de la luz' : tipo === 'CARGO' ? 'Lotería de Navidad' : tipo === 'ABONO' ? 'Sobrante derrama tejado' : tipo === 'INGRESO' ? 'Donativo' : ''} />
 
           {CON_CUENTA.includes(tipo) && (
             <Selector id="cuenta" etiqueta={tipo === 'TRASPASO' ? 'Desde' : tipo === 'GASTO' || tipo === 'PAGO_SOCIO' ? 'Sale de' : 'Entra en'}
@@ -187,7 +190,7 @@ export function Apuntar() {
             </Selector>
           )}
 
-          {['GASTO', 'INGRESO', 'CARGO'].includes(tipo) && (
+          {['GASTO', 'INGRESO', ...A_VARIOS].includes(tipo) && (
             <Selector id="categoria" etiqueta="Categoría" valor={categoria} alCambiar={(v) => setCategoriaId(v ? Number(v) : undefined)}>
               <option value="">Elige la categoría</option>
               {opcionesCategoria.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
@@ -202,11 +205,12 @@ export function Apuntar() {
       </main>
       <BarraAccion>
         <Boton bloque disabled={!valido} cargando={apuntar.isPending || cargar.isPending} onClick={guardar}>
-          {tipo === 'CARGO' && numDestinatarios > 1 ? `Cargar a ${numDestinatarios} socios` : 'Apuntar'}
+          {A_VARIOS.includes(tipo) && numDestinatarios > 1
+            ? `${tipo === 'ABONO' ? 'Abonar' : 'Cargar'} a ${numDestinatarios} socios` : 'Apuntar'}
         </Boton>
       </BarraAccion>
 
-      <Hoja abierta={elegir} alCerrar={() => setElegir(false)} titulo="¿A quién se le carga?">
+      <Hoja abierta={elegir} alCerrar={() => setElegir(false)} titulo={tipo === 'ABONO' ? '¿A quién se le abona?' : '¿A quién se le carga?'}>
         <ElegirSocios
           socios={socios?.filter((s) => s.activo) ?? []}
           inicial={destinatarios}
