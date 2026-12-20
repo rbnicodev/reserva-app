@@ -255,7 +255,7 @@ function GastosFijos({ alElegir }: { alElegir: (g: GastoFijo | 'nuevo') => void 
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-semibold">{g.concepto}</span>
                 <span className="block truncate text-[13px] text-tinta-500">
-                  {g.usuarioId ? `Lo paga ${g.usuarioNombre}` : `Sale de ${g.cuentaNombre}`} · {cuandoSeApunta(g.dia)}
+                  {g.usuarioId ? `Lo paga ${g.usuarioNombre}` : `${g.cuentaNombre}${g.pagoAutomatico ? ', domiciliado' : ''}`} · {cuandoSeApunta(g.dia)}
                 </span>
               </span>
               {!g.activo && <Etiqueta>Pausado</Etiqueta>}
@@ -265,7 +265,7 @@ function GastosFijos({ alElegir }: { alElegir: (g: GastoFijo | 'nuevo') => void 
         </Tarjeta>
       ) : (
         <p className="px-1 text-[14px] text-tinta-500">
-          Internet, alquiler, luz… Lo que se paga todos los meses se apunta solo. Si lo paga un socio, se le descuenta de lo que debe.
+          Internet, alquiler, luz… Si lo paga un socio, cada mes se le descuenta de lo que debe. Si lo paga el local, cada mes queda pendiente de pagar.
         </p>
       )}
     </Seccion>
@@ -286,6 +286,7 @@ function FormGastoFijo({ gasto, alTerminar }: { gasto?: GastoFijo; alTerminar: (
   const [categoriaId, setCategoriaId] = useState(gasto?.categoriaId)
   const [dia, setDia] = useState(gasto?.dia ?? 1)
   const [activo, setActivo] = useState(gasto?.activo ?? true)
+  const [domiciliado, setDomiciliado] = useState(gasto?.pagoAutomatico ?? false)
   const [esteMes, setEsteMes] = useState(true)
   const [confirmarBorrado, setConfirmarBorrado] = useState(false)
 
@@ -317,7 +318,7 @@ function FormGastoFijo({ gasto, alTerminar }: { gasto?: GastoFijo; alTerminar: (
         <p className="mt-1.5 text-[13px] text-tinta-500">
           {pagador === 'socio'
             ? 'Lo adelanta de su bolsillo: cada mes se le descuenta de lo que debe.'
-            : 'Sale cada mes de una cuenta del local (domiciliado, transferencia…).'}
+            : 'Cada mes queda pendiente de pagar; sale de la cuenta cuando se apunta el pago.'}
         </p>
       </div>
 
@@ -329,9 +330,18 @@ function FormGastoFijo({ gasto, alTerminar }: { gasto?: GastoFijo; alTerminar: (
           ))}
         </Selector>
       ) : (
-        <Selector id="cuenta" etiqueta="Sale de" valor={cuenta} alCambiar={(v) => setCuentaId(Number(v))}>
-          {activas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
-        </Selector>
+        <>
+          <Selector id="cuenta" etiqueta="Sale de" valor={cuenta} alCambiar={(v) => setCuentaId(Number(v))}>
+            {activas.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
+          </Selector>
+          <label className="flex min-h-12 items-center gap-3">
+            <input type="checkbox" checked={domiciliado} onChange={(e) => setDomiciliado(e.target.checked)} className="size-5 accent-tinta-900" />
+            <span>
+              <span className="block font-semibold">Domiciliado: se paga solo</span>
+              <span className="block text-[13px] text-tinta-500">Se apunta directamente como gasto, sin esperar a confirmar el pago</span>
+            </span>
+          </label>
+        </>
       )}
 
       <Selector id="categoria" etiqueta="Categoría" valor={categoriaId} alCambiar={(v) => setCategoriaId(v ? Number(v) : undefined)}>
@@ -378,6 +388,7 @@ function FormGastoFijo({ gasto, alTerminar }: { gasto?: GastoFijo; alTerminar: (
       <Boton bloque disabled={!valido} cargando={guardar.isPending}
         onClick={() => guardar.mutate({
           id: gasto?.id, concepto, importe: valor!, categoriaId: categoriaId!, dia, activo,
+          pagoAutomatico: pagador === 'local' && domiciliado,
           usuarioId: pagador === 'socio' ? usuarioId : undefined,
           cuentaId: pagador === 'local' ? cuenta : undefined,
           esteMes: gasto ? undefined : esteMes,
