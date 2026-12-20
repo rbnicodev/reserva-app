@@ -11,6 +11,7 @@ import { Login } from './paginas/acceso/Login'
 import { CallbackOAuth, RecuperarContrasena, RestablecerContrasena } from './paginas/acceso/Recuperacion'
 import { Inicio } from './paginas/Inicio'
 import { Cuenta } from './paginas/Cuenta'
+import { MisDatos } from './paginas/MisDatos'
 import { Reservas } from './paginas/reservas/Reservas'
 import { Mesas } from './paginas/mesas/Mesas'
 import { Turno } from './paginas/mesas/Turno'
@@ -51,6 +52,7 @@ const router = createBrowserRouter([
     children: [
       { index: true, element: <Inicio /> },
       { path: 'cuenta', element: <Cuenta /> },
+      { path: 'cuenta/datos', element: <MisDatos /> },
       { path: 'reservas', element: <Reservas /> },
       { path: 'mesas', element: <Mesas /> },
       { path: 'mesas/turno/:id', element: <Turno /> },
