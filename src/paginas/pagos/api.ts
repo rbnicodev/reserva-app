@@ -8,7 +8,7 @@ export type Categoria = Esquemas['CategoriaResponse']
 export type SocioSaldo = Esquemas['SocioSaldoResponse']
 export type Resumen = Esquemas['ResumenResponse']
 export type DatosMovimiento = Esquemas['MovimientoRequest']
-export type TipoMovimiento = 'INGRESO' | 'GASTO' | 'TRASPASO' | 'CARGO' | 'COBRO' | 'GASTO_SOCIO' | 'PAGO_SOCIO'
+export type TipoMovimiento = 'INGRESO' | 'GASTO' | 'TRASPASO' | 'CARGO' | 'ABONO' | 'COBRO' | 'GASTO_SOCIO' | 'PAGO_SOCIO'
 
 const CLAVE = 'tesoreria'
 const BASE = import.meta.env.VITE_API_URL ?? ''
@@ -120,10 +120,12 @@ export function useApuntar() {
   })
 }
 
+/** Cargo o abono a uno, varios o todos los socios a la vez. */
 export function useCargarASocios() {
   const invalidar = useInvalidar()
   return useMutation({
-    mutationFn: (body: Esquemas['CargoMasivoRequest']) => pedir(api.POST('/api/tesoreria/cargos', { body })),
+    mutationFn: ({ abono, ...body }: Esquemas['CargoMasivoRequest'] & { abono?: boolean }) =>
+      pedir(abono ? api.POST('/api/tesoreria/abonos', { body }) : api.POST('/api/tesoreria/cargos', { body })),
     onSettled: invalidar,
   })
 }
