@@ -106,7 +106,7 @@ export function Exportar() {
       <main className="mx-auto max-w-lg space-y-6 px-5 pb-10">
         <p className="px-1 text-[15px] text-tinta-600">
           Para la gestoría, el registro de asociaciones o la asamblea: el resultado, el dinero de cada cuenta,
-          el libro diario y lo que deben los socios.
+          el libro diario y la situación al cierre (lo que deben los socios, lo que se les debe y lo pendiente de pago).
         </p>
 
         <Seccion titulo="Periodo">
@@ -150,7 +150,7 @@ export function Exportar() {
               icono={<FileSpreadsheet className="size-6" aria-hidden />}
               tono="bg-oliva-50 text-oliva-600"
               titulo="Excel"
-              detalle="Hojas de resumen, libro diario con filtros y socios. Lo que suele pedir la gestoría."
+              detalle="Resumen con balance, libro diario con filtros, socios y pendientes de pago. Lo que suele pedir la gestoría."
               ocupado={ocupado} formato="xlsx" deshabilitado={!rangoValido || Boolean(ocupado)}
               puedeCompartir={puedeCompartir} alPulsar={obtener}
             />
@@ -170,7 +170,8 @@ export function Exportar() {
 
         <p className="px-1 text-[13px] text-tinta-500">
           {rangoValido ? <>Se incluirá <strong className="font-semibold text-tinta-700">{describir(desde, hasta)}</strong>. </> : null}
-          Solo cuenta lo confirmado: los gastos de socios por revisar y los apuntes anulados no salen.
+          Solo cuenta lo confirmado: los gastos de socios por revisar y los apuntes anulados no salen. Los gastos fijos
+          cuentan en el mes que tocaban, aunque se pagaran después.
         </p>
       </main>
     </>
