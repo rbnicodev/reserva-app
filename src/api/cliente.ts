@@ -71,7 +71,21 @@ export async function fetchConSesion(peticion: Request): Promise<Response> {
   if (respuesta.status === 401 && tokens && (await renovarUnaVez())) {
     return fetch(conToken(reintento))
   }
+  // Los permisos van dentro del token: si la junta cambia un perfil (o llega una sección nueva), el token viejo
+  // aún no los tiene. Se renueva una vez y se repite, para que el cambio valga sin cerrar sesión.
+  if (respuesta.status === 403 && tokens && (await faltanPermisosEnToken(respuesta)) && (await renovarUnaVez())) {
+    return fetch(conToken(reintento))
+  }
   return respuesta
+}
+
+async function faltanPermisosEnToken(respuesta: Response): Promise<boolean> {
+  try {
+    const cuerpo = await respuesta.clone().json()
+    return cuerpo?.error === 'SIN_PERMISOS'
+  } catch {
+    return false
+  }
 }
 
 export const api = createClient<paths>({ baseUrl: BASE, fetch: fetchConSesion })
