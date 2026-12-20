@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from 'react'
-import { KeyRound, LogOut } from 'lucide-react'
+import { IdCard, KeyRound, LogOut } from 'lucide-react'
+import { useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { api, ErrorApi, pedir } from '../api/cliente'
-import { Aviso, Boton, Campo, Tarjeta } from '../componentes/ui'
+import { Aviso, Boton, Campo, FilaEnlace, Tarjeta } from '../componentes/ui'
 import { Cabecera } from '../componentes/Cabecera'
 
 export function Cuenta() {
   const { yo, salir } = useAuth()
   const [saliendo, setSaliendo] = useState(false)
+  const datosGuardados = (useLocation().state as { datosGuardados?: boolean } | null)?.datosGuardados
   const iniciales = (yo?.nombre ?? yo?.email ?? '?')
     .split(/\s+/)
     .slice(0, 2)
@@ -27,6 +29,13 @@ export function Cuenta() {
             <p className="truncate text-[14px] text-tinta-500">{yo?.email}</p>
             {yo?.local_nombre && <p className="truncate text-[13px] font-semibold text-azafran-700">{yo.local_nombre}</p>}
           </div>
+        </Tarjeta>
+
+        {datosGuardados && <Aviso tipo="exito">Datos guardados.</Aviso>}
+
+        <Tarjeta className="overflow-hidden">
+          <FilaEnlace a="/cuenta/datos" icono={<IdCard className="size-5" aria-hidden />} titulo="Mis datos"
+            detalle="Nombre, teléfono, DNI, dirección" />
         </Tarjeta>
 
         <CambiarContrasena />
