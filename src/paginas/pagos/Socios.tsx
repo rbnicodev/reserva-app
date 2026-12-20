@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useParams } from 'react-router'
-import { HandCoins, Receipt, Search, Undo2 } from 'lucide-react'
+import { HandCoins, Receipt, Search, Undo2, BadgeMinus } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
 import { Cabecera } from '../../componentes/Cabecera'
@@ -107,9 +107,10 @@ export function Socio() {
             {saldo === 0 ? 'Al día' : euros(Math.abs(saldo))}
           </p>
           {gestor && (
-            <div className="mt-4 grid grid-cols-3 gap-2">
+            <div className="mt-4 grid grid-cols-4 gap-2">
               <Accion a={`/pagos/apuntar?tipo=COBRO&socio=${id}`} icono={<HandCoins className="size-5" />} texto="Cobrar" />
               <Accion a={`/pagos/apuntar?tipo=CARGO&socio=${id}`} icono={<Receipt className="size-5" />} texto="Cargar" />
+              <Accion a={`/pagos/apuntar?tipo=ABONO&socio=${id}`} icono={<BadgeMinus className="size-5" />} texto="Abonar" />
               <Accion a={`/pagos/apuntar?tipo=PAGO_SOCIO&socio=${id}`} icono={<Undo2 className="size-5" />} texto="Devolver" />
             </div>
           )}

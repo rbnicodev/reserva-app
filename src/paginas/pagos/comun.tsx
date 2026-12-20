@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import {
-  ArrowDownLeft, ArrowLeftRight, ChevronDown, ArrowUpRight, Camera, FileText, HandCoins, Loader2, Paperclip, Receipt, ShoppingBag,
+  ArrowDownLeft, ArrowLeftRight, BadgeMinus, ChevronDown, ArrowUpRight, Camera, FileText, HandCoins, Loader2, Paperclip, Receipt, ShoppingBag,
   Undo2, X, type LucideIcon,
 } from 'lucide-react'
 import { ErrorApi } from '../../api/cliente'
@@ -14,6 +14,7 @@ export const TIPOS: Record<TipoMovimiento, { nombre: string; icono: LucideIcon; 
   GASTO: { nombre: 'Gasto', icono: ArrowUpRight, tono: 'bg-alhena-50 text-alhena-600' },
   TRASPASO: { nombre: 'Traspaso', icono: ArrowLeftRight, tono: 'bg-papel-200 text-tinta-700' },
   CARGO: { nombre: 'Cargo a socio', icono: Receipt, tono: 'bg-azafran-200/70 text-azafran-700' },
+  ABONO: { nombre: 'Abono a socio', icono: BadgeMinus, tono: 'bg-oliva-50 text-oliva-600' },
   COBRO: { nombre: 'Cobro a socio', icono: HandCoins, tono: 'bg-oliva-50 text-oliva-600' },
   GASTO_SOCIO: { nombre: 'Gasto de socio', icono: ShoppingBag, tono: 'bg-alhena-50 text-alhena-600' },
   PAGO_SOCIO: { nombre: 'Devolución a socio', icono: Undo2, tono: 'bg-papel-200 text-tinta-700' },
