@@ -17,7 +17,9 @@ se le pasan al usuario.
 - `master` = producción: cada push a master se publica solo en https://aljawas-app.web.app (Firebase, workflow CD).
 - **Antes de publicar en master algo que usa endpoints nuevos, el backend tiene que estar ya desplegado.** Si no, la
   app pública falla. Si no puedes comprobarlo, pregunta al usuario.
-- **Nunca** se toca la rama `main` (es la app antigua) ni el proyecto de Firebase `aljawas-a3504`.
+- **Nunca** se toca la rama `main` (es la app antigua). El proyecto de Firebase `aljawas-a3504` (la dirección de la
+  app antigua) es ahora la **demo pública**: la publica el segundo trabajo del CD con `VITE_DEMO=true` (decisión del
+  usuario, 2026-12-21). Todo lo de la demo en la app depende de `ES_DEMO` (`src/lib/demo.ts`).
 - No vigiles el CI/CD salvo que el siguiente paso dependa de él; pero **no des por publicada una versión sin ver que
   el CI pasó** (una vez se publicó una que no compilaba y no llegó a salir).
 
