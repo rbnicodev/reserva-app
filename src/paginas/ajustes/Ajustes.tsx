@@ -1,5 +1,5 @@
 import { Navigate } from 'react-router'
-import { Landmark, ScrollText, ShieldCheck, Wallet } from 'lucide-react'
+import { KeyRound, Landmark, ScrollText, ShieldCheck, Wallet } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
 import { Cabecera } from '../../componentes/Cabecera'
@@ -24,6 +24,10 @@ export function Ajustes() {
           {tiene(P.ADMIN_PERFILES) && (
             <FilaEnlace a="/ajustes/perfiles" icono={<ShieldCheck className="size-5" />} titulo="Perfiles"
               detalle="Qué puede hacer cada socio" />
+          )}
+          {tiene(P.ADMIN_PERFILES) && (
+            <FilaEnlace a="/ajustes/roles" icono={<KeyRound className="size-5" />} titulo="Roles"
+              detalle="Qué permite cada rol de los perfiles" />
           )}
           {tiene(P.PAGOS_PROCESAR) && (
             <FilaEnlace a="/pagos/ajustes" icono={<Wallet className="size-5" />} titulo="Tesorería"
