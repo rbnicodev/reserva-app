@@ -291,23 +291,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/auth/test-token": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Generate Test Token */
-        get: operations["generateTestToken"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/inventario/movimientos": {
         parameters: {
             query?: never;
@@ -2636,13 +2619,6 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
-        ApiResponseTestTokenResponse: {
-            success: boolean;
-            data?: components["schemas"]["TestTokenResponse"];
-            message: string;
-            /** @description Solo en listados paginados (?page=&pageSize=) */
-            pagination?: components["schemas"]["Paginacion"];
-        };
         ApiResponseTurnoMesaResponse: {
             success: boolean;
             data?: components["schemas"]["TurnoMesaResponse"];
@@ -3432,13 +3408,6 @@ export interface components {
             /** Format: int64 */
             gastosPendientes?: number;
         };
-        TestTokenResponse: {
-            token?: string;
-            type?: string;
-            /** Format: int64 */
-            expires_in?: number;
-            instructions?: string;
-        };
         TurnoMesaRequest: {
             nombre: string;
             fecha: components["schemas"]["LocalDate"];
@@ -4159,40 +4128,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
-            default: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
-                };
-            };
-        };
-    };
-    generateTestToken: {
-        parameters: {
-            query?: {
-                email?: string;
-                es_god?: boolean;
-                local_id?: number;
-                usuario_id?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ApiResponseTestTokenResponse"];
                 };
             };
             /** @description Error. El campo error trae el código estable (ver docs/API.md) */
