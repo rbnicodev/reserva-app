@@ -15,7 +15,7 @@ const FUNCIONES: { clave: string; nombre: string; detalle: string }[] = [
   { clave: 'tesorero', nombre: 'Tesorería', detalle: 'Llevar las cuentas: cobros, gastos, cuotas y saldos.' },
   { clave: 'noticias', nombre: 'Tablón', detalle: 'Publicar, editar y fijar avisos.' },
   { clave: 'cuartelero', nombre: 'Cuartelero', detalle: 'Menús, precios, turnos y reservas de mesa de todos.' },
-  { clave: 'administrador', nombre: 'Administración', detalle: 'Todo lo anterior, más socios, perfiles y ajustes del local.' },
+  { clave: 'administrador', nombre: 'Administración', detalle: 'Todo lo anterior, más aprobar reservas, socios, perfiles y ajustes del local.' },
 ]
 const nombreFuncion = (c: string) => FUNCIONES.find((f) => f.clave === c)?.nombre ?? c
 
