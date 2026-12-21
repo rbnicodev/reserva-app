@@ -89,3 +89,31 @@ export function useQuitarComun() {
     onSettled: () => qc.invalidateQueries({ queryKey: [CLAVE] }),
   })
 }
+
+/** Reservas por aprobar del local (solo con reservations.aprobar). */
+export function usePendientesDeAprobar(activo: boolean) {
+  return useQuery({
+    queryKey: [CLAVE, 'pendientes'],
+    enabled: activo,
+    queryFn: async () => (await pedir(api.GET('/api/reservations/day/pendientes'))) as ReservaDia[],
+    refetchInterval: 60_000,
+  })
+}
+
+export function useAprobar() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) =>
+      pedir(api.POST('/api/reservations/day/{id}/aprobar', { params: { path: { id } } })),
+    onSettled: () => qc.invalidateQueries({ queryKey: [CLAVE] }),
+  })
+}
+
+export function useRechazar() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { id: number; motivo: string }) =>
+      pedir(api.POST('/api/reservations/day/{id}/rechazar', { params: { path: { id: v.id } }, body: { motivo: v.motivo } })),
+    onSettled: () => qc.invalidateQueries({ queryKey: [CLAVE] }),
+  })
+}
