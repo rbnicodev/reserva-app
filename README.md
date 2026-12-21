@@ -24,6 +24,9 @@ npm run api:types                                   # desde el backend arrancado
 OPENAPI=../aljawas-backend/app/target/openapi/openapi.json npm run api:types   # o desde un fichero
 ```
 
+El backend deja ese fichero al compilar (`mvn install -DskipTests`); ver CLAUDE.md para hacerlo sin el backend en
+local.
+
 `pedir(api.GET(...))` devuelve el `data` de la respuesta o lanza `ErrorApi` con el código y el mensaje del
 backend.
 
