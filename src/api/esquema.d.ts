@@ -1543,33 +1543,17 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * Cuota
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         */
+        get: operations["cuota"];
         /**
          * Fijar Cuota
          * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
          */
         put: operations["fijarCuota"];
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/tesoreria/cuotas/generar": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Generar Cuotas
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
-         */
-        post: operations["generarCuotas"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2137,13 +2121,6 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
-        ApiResponseBigDecimal: {
-            success: boolean;
-            data?: number;
-            message: string;
-            /** @description Solo en listados paginados (?page=&pageSize=) */
-            pagination?: components["schemas"]["Paginacion"];
-        };
         ApiResponseCargoMasivoResponse: {
             success: boolean;
             data?: components["schemas"]["CargoMasivoResponse"];
@@ -2172,6 +2149,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseCuotaResponse: {
+            success: boolean;
+            data?: components["schemas"]["CuotaResponse"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseDiaComunDto: {
             success: boolean;
             data?: components["schemas"]["DiaComunDto"];
@@ -2189,13 +2173,6 @@ export interface components {
         ApiResponseGastoFijoResponse: {
             success: boolean;
             data?: components["schemas"]["GastoFijoResponse"];
-            message: string;
-            /** @description Solo en listados paginados (?page=&pageSize=) */
-            pagination?: components["schemas"]["Paginacion"];
-        };
-        ApiResponseGenerarCuotasResponse: {
-            success: boolean;
-            data?: components["schemas"]["GenerarCuotasResponse"];
             message: string;
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
@@ -2715,6 +2692,15 @@ export interface components {
         };
         CuotaRequest: {
             importe: number;
+            desde?: string;
+        };
+        CuotaResponse: {
+            importe?: number;
+            proximoImporte?: number;
+            desde?: string;
+            mes?: string;
+            /** Format: int64 */
+            cargadas?: number;
         };
         DatosAsociacionDto: {
             nombre?: string;
@@ -2811,14 +2797,6 @@ export interface components {
             categoriaId?: number;
             /** Format: int32 */
             adjuntoId?: number;
-        };
-        GenerarCuotasRequest: {
-            periodo: string;
-        };
-        GenerarCuotasResponse: {
-            periodo?: string;
-            /** Format: int32 */
-            creadas?: number;
         };
         GuardarPerfilDto: {
             nombre?: string;
@@ -8847,7 +8825,7 @@ export interface operations {
             };
         };
     };
-    fijarCuota: {
+    cuota: {
         parameters: {
             query?: {
                 localId?: number;
@@ -8856,11 +8834,7 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CuotaRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             /** @description OK */
             200: {
@@ -8868,16 +8842,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponseBigDecimal"];
-                };
-            };
-            /** @description Petición inválida */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RespuestaError"];
+                    "application/json": components["schemas"]["ApiResponseCuotaResponse"];
                 };
             };
             /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
@@ -8909,7 +8874,7 @@ export interface operations {
             };
         };
     };
-    generarCuotas: {
+    fijarCuota: {
         parameters: {
             query?: {
                 localId?: number;
@@ -8920,7 +8885,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["GenerarCuotasRequest"];
+                "application/json": components["schemas"]["CuotaRequest"];
             };
         };
         responses: {
@@ -8930,7 +8895,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ApiResponseGenerarCuotasResponse"];
+                    "application/json": components["schemas"]["ApiResponseCuotaResponse"];
                 };
             };
             /** @description Petición inválida */
