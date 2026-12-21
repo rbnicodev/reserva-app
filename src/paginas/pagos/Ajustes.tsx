@@ -10,7 +10,7 @@ import { Aviso, Boton, Campo, Tarjeta } from '../../componentes/ui'
 import { euros } from '../../lib/dinero'
 import { nombreMes } from '../../lib/fechas'
 import {
-  useAvisoDeudas, useBorrarGastoFijo, useCategorias, useGastosFijos, useGuardarGastoFijo, useSocios, useCuentas, useFijarAvisoDeudas, useFijarCuota, useGenerarCuotas, useGuardarCategoria, useGuardarCuenta, useResumen,
+  useAvisoDeudas, useBorrarGastoFijo, useCategorias, useGastosFijos, useGuardarGastoFijo, useSocios, useCuentas, useCuota, useFijarAvisoDeudas, useFijarCuota, useGuardarCategoria, useGuardarCuenta,
   type Categoria, type Cuenta, type GastoFijo,
 } from './api'
 import { CampoImporte, Etiqueta, leerImporte, Seccion, Selector, textoImporte } from './comun'
@@ -93,46 +93,82 @@ function BotonAnadir({ onClick }: { onClick: () => void }) {
   )
 }
 
+/** Mes AAAA-MM → «diciembre» (sin año si es el año en curso). */
+function mesEnTexto(mes: string, conAnio = !mes.startsWith(String(new Date().getFullYear()))) {
+  const texto = nombreMes(mes + '-01').toLowerCase()
+  return conAnio ? texto : texto.replace(/ de \d{4}$/, '')
+}
+
+function siguienteMes(mes: string) {
+  const [a, m] = mes.split('-').map(Number)
+  return m === 12 ? `${a + 1}-01` : `${a}-${String(m + 1).padStart(2, '0')}`
+}
+
 function Cuota() {
-  const anio = new Date().getFullYear()
-  const { data: resumen } = useResumen(anio)
-  const actual = resumen?.cuotaMensual ?? 0
+  const { data: estado } = useCuota()
+  const actual = estado?.importe ?? 0
   const [importe, setImporte] = useState<string>()
+  const [desdeYa, setDesdeYa] = useState(false)
   const fijar = useFijarCuota()
-  const generar = useGenerarCuotas()
   const texto = importe ?? textoImporte(actual)
   const nuevo = texto.trim() === '' || texto.trim() === '0' ? 0 : leerImporte(texto)
   const cambiado = nuevo !== undefined && nuevo !== actual
-  const mes = new Date().toISOString().slice(0, 7)
+  const mes = estado?.mes ?? new Date().toISOString().slice(0, 7)
+  const proximo = siguienteMes(mes)
+  const cargadas = estado?.cargadas ?? 0
 
   return (
     <Seccion titulo="Cuota mensual">
       <Tarjeta className="space-y-4 p-5">
         <p className="text-[14px] leading-snug text-tinta-600">
-          La misma para todos los socios. Se carga sola el día 1 de cada mes (a los nuevos, en cuanto se dan de alta).
-          Pon 0 si no hay cuota.
+          La misma para todos los socios. Se carga sola cada mes (a los nuevos, en cuanto se dan de alta) y nunca dos
+          veces el mismo mes. Pon 0 si no hay cuota.
         </p>
-        {(fijar.error || generar.error) && <Aviso>{((fijar.error ?? generar.error) as ErrorApi).message}</Aviso>}
-        {generar.data && (
-          <Aviso tipo="exito">
-            {generar.data.creadas ? `Cuotas de ${nombreMes(mes + '-01').toLowerCase()} cargadas a ${generar.data.creadas} socios.`
-              : 'Todos los socios tenían ya la cuota de este mes.'}
-          </Aviso>
+        {fijar.error && <Aviso>{(fijar.error as ErrorApi).message}</Aviso>}
+        {estado && (
+          <ul className="space-y-1 rounded-2xl bg-papel-200/60 px-4 py-3 text-[14px] leading-snug">
+            <li>
+              Cuota de {mesEnTexto(mes)}: {actual > 0
+                ? <><b>{euros(actual)}</b>, cargada a {cargadas} {cargadas === 1 ? 'socio' : 'socios'}</>
+                : 'no hay'}
+            </li>
+            {estado.desde && (
+              <li>
+                Desde {mesEnTexto(estado.desde)}: <b>{estado.proximoImporte ? euros(estado.proximoImporte) : 'sin cuota'}</b>
+              </li>
+            )}
+          </ul>
         )}
         <CampoImporte valor={texto} alCambiar={setImporte} etiqueta="Importe al mes" />
-        <div className="flex gap-3">
-          {cambiado && (
-            <Boton className="flex-1" cargando={fijar.isPending}
-              onClick={() => fijar.mutate(nuevo, { onSuccess: () => setImporte(undefined) })}>
+        {cambiado && (
+          <>
+            <div>
+              <p className="mb-1.5 text-[13px] font-semibold text-tinta-700">¿Desde cuándo?</p>
+              <div className="grid grid-cols-2 gap-1 rounded-2xl bg-tinta-900/6 p-1" role="radiogroup" aria-label="Desde cuándo">
+                {([[false, `Desde ${mesEnTexto(proximo, false)}`], [true, `Ya en ${mesEnTexto(mes, false)}`]] as const).map(([ya, etiqueta]) => (
+                  <button key={String(ya)} type="button" role="radio" aria-checked={desdeYa === ya} onClick={() => setDesdeYa(ya)}
+                    className={`h-11 rounded-xl text-[15px] font-semibold ${desdeYa === ya ? 'bg-papel-50 shadow-sm' : 'text-tinta-600'}`}>
+                    {etiqueta}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-2 text-[13px] leading-snug text-tinta-500">
+                {desdeYa
+                  ? cargadas > 0
+                    ? nuevo
+                      ? `Las ${cargadas} cuotas de ${mesEnTexto(mes)} ya cargadas pasan a ${euros(nuevo)}.`
+                      : `Se anulan las ${cargadas} cuotas de ${mesEnTexto(mes)} ya cargadas.`
+                    : `Se carga esta noche a quien no tenga la de ${mesEnTexto(mes)}.`
+                  : `${mesEnTexto(mes)[0].toUpperCase() + mesEnTexto(mes).slice(1)} se queda como está.`}
+              </p>
+            </div>
+            <Boton className="w-full" cargando={fijar.isPending}
+              onClick={() => fijar.mutate({ importe: nuevo, desde: desdeYa ? mes : proximo },
+                { onSuccess: () => { setImporte(undefined); setDesdeYa(false) } })}>
               Guardar
             </Boton>
-          )}
-          {actual > 0 && !cambiado && (
-            <Boton variante="secundario" className="flex-1" cargando={generar.isPending} onClick={() => generar.mutate(mes)}>
-              Cargar ya la de este mes
-            </Boton>
-          )}
-        </div>
+          </>
+        )}
       </Tarjeta>
     </Seccion>
   )

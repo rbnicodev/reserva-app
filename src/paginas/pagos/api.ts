@@ -271,18 +271,17 @@ export function useGuardarCategoria() {
   })
 }
 
-export function useFijarCuota() {
-  const invalidar = useInvalidar()
-  return useMutation({
-    mutationFn: (importe: number) => pedir(api.PUT('/api/tesoreria/cuota', { body: { importe } })),
-    onSettled: invalidar,
+export function useCuota() {
+  return useQuery({
+    queryKey: [CLAVE, 'cuota'],
+    queryFn: () => pedir(api.GET('/api/tesoreria/cuota')),
   })
 }
 
-export function useGenerarCuotas() {
+export function useFijarCuota() {
   const invalidar = useInvalidar()
   return useMutation({
-    mutationFn: (periodo: string) => pedir(api.POST('/api/tesoreria/cuotas/generar', { body: { periodo } })),
+    mutationFn: (body: Esquemas['CuotaRequest']) => pedir(api.PUT('/api/tesoreria/cuota', { body })),
     onSettled: invalidar,
   })
 }
