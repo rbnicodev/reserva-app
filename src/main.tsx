@@ -39,6 +39,7 @@ import { AltaSocio, EditarSocio } from './paginas/socios/Formulario'
 import { Ajustes } from './paginas/ajustes/Ajustes'
 import { Asociacion } from './paginas/ajustes/Asociacion'
 import { Normas } from './paginas/ajustes/Normas'
+import { Roles } from './paginas/ajustes/Roles'
 import { Perfiles } from './paginas/ajustes/Perfiles'
 
 const queryClient = new QueryClient({
@@ -93,6 +94,7 @@ const router = createBrowserRouter([
       { path: 'ajustes/asociacion', element: <Asociacion /> },
       { path: 'ajustes/normas', element: <Normas /> },
       { path: 'ajustes/perfiles', element: <Perfiles /> },
+      { path: 'ajustes/roles', element: <Roles /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

@@ -64,3 +64,34 @@ export function useBorrarPerfil() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['socios'] }),
   })
 }
+
+export type Rol = Esquemas['RolDto']
+export type Capacidad = Esquemas['CapacidadDto']
+
+export function useRoles() {
+  return useQuery({ queryKey: ['socios', 'roles'], queryFn: () => pedir(api.GET('/api/roles')) })
+}
+
+export function useCapacidades() {
+  return useQuery({ queryKey: ['roles', 'capacidades'], queryFn: () => pedir(api.GET('/api/roles/capacidades')), staleTime: Infinity })
+}
+
+export function useGuardarRol() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: ({ id, datos }: { id?: number; datos: Esquemas['GuardarRolDto'] }) =>
+      id
+        ? pedir(api.PUT('/api/roles/{id}', { params: { path: { id } }, body: datos }))
+        : pedir(api.POST('/api/roles', { body: datos })),
+    // Los perfiles cambian con sus roles, y quizá los permisos propios
+    onSuccess: () => Promise.all([qc.invalidateQueries({ queryKey: ['socios'] }), qc.invalidateQueries({ queryKey: ['yo'] })]),
+  })
+}
+
+export function useBorrarRol() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => pedir(api.DELETE('/api/roles/{id}', { params: { path: { id } } })),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['socios'] }),
+  })
+}

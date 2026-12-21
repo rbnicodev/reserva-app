@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Navigate } from 'react-router'
+import { Link, Navigate } from 'react-router'
 import { Check, Plus, Trash2 } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
@@ -8,21 +8,15 @@ import { Cabecera } from '../../componentes/Cabecera'
 import { Hoja } from '../../componentes/Hoja'
 import { Aviso, Boton, Campo, Cargando, Tarjeta } from '../../componentes/ui'
 import { Etiqueta } from '../pagos/comun'
-import { useBorrarPerfil, useGuardarPerfil, usePerfilesLocal, type Perfil } from './api'
-
-const FUNCIONES: { clave: string; nombre: string; detalle: string }[] = [
-  { clave: 'usuario', nombre: 'Socio', detalle: 'Reservar el local y mesas, leer el tablón y ver su cuenta.' },
-  { clave: 'tesorero', nombre: 'Tesorería', detalle: 'Llevar las cuentas: cobros, gastos, cuotas y saldos.' },
-  { clave: 'noticias', nombre: 'Tablón', detalle: 'Publicar, editar y fijar avisos.' },
-  { clave: 'cuartelero', nombre: 'Cuartelero', detalle: 'Menús, precios, turnos y reservas de mesa de todos.' },
-  { clave: 'administrador', nombre: 'Administración', detalle: 'Todo lo anterior, más aprobar reservas, socios, perfiles y ajustes del local.' },
-]
-const nombreFuncion = (c: string) => FUNCIONES.find((f) => f.clave === c)?.nombre ?? c
+import { useBorrarPerfil, useGuardarPerfil, usePerfilesLocal, useRoles, type Perfil, type Rol } from './api'
+import { ordenarRoles } from './Roles'
 
 /** Perfiles del local: cada uno es una combinación de funciones. */
 export function Perfiles() {
   const { tiene } = useAuth()
   const { data, isLoading } = usePerfilesLocal()
+  const { data: roles } = useRoles()
+  const nombreFuncion = (c: string) => roles?.find((r) => r.nombre === c)?.titulo ?? c
   const [editando, setEditando] = useState<Perfil | 'nuevo'>()
 
   if (!tiene(P.ADMIN_PERFILES)) return <Navigate to="/ajustes" replace />
@@ -40,8 +34,9 @@ export function Perfiles() {
         </button>
       } />
       <main className="mx-auto max-w-lg space-y-3 px-5 pb-8">
-        <p className="px-1 text-[14px] text-tinta-500">
-          Cada socio tiene un perfil. Los cambios se aplican la próxima vez que abran la app.
+        <p className="px-1 text-[14px] leading-snug text-tinta-500">
+          Cada socio tiene un perfil, y cada perfil combina roles. Lo que permite cada rol se cambia en{' '}
+          <Link to="/ajustes/roles" className="font-semibold text-tinta-900 underline">Roles</Link>.
         </p>
         {isLoading ? <Cargando /> : lista.map((p) => (
           <Tarjeta key={p.id} className="overflow-hidden">
@@ -54,7 +49,7 @@ export function Perfiles() {
               </span>
               {p.descripcion && <span className="mt-0.5 block text-[14px] text-tinta-600">{p.descripcion}</span>}
               <span className="mt-2.5 flex flex-wrap gap-1.5">
-                {(p.funciones?.includes('administrador') ? ['administrador'] : p.funciones ?? []).map((f) => (
+                {(p.funciones ?? []).filter((f) => !(f === 'usuario' && p.funciones?.includes('administrador'))).map((f) => (
                   <Etiqueta key={f} tono={f === 'administrador' ? 'bg-tinta-900 text-azafran-300' : f === 'usuario'
                     ? 'bg-papel-200 text-tinta-700' : 'bg-azafran-200 text-azafran-700'}>{nombreFuncion(f)}</Etiqueta>
                 ))}
@@ -65,19 +60,20 @@ export function Perfiles() {
       </main>
       <Hoja abierta={editando != null} alCerrar={() => setEditando(undefined)}
         titulo={editando === 'nuevo' ? 'Nuevo perfil' : (editando?.nombre ?? '')}>
-        {editando && <Editor perfil={editando === 'nuevo' ? undefined : editando} alTerminar={() => setEditando(undefined)} />}
+        {editando && roles && (
+          <Editor perfil={editando === 'nuevo' ? undefined : editando} roles={ordenarRoles(roles)} alTerminar={() => setEditando(undefined)} />
+        )}
       </Hoja>
     </>
   )
 }
 
-function Editor({ perfil, alTerminar }: { perfil?: Perfil; alTerminar: () => void }) {
+function Editor({ perfil, roles, alTerminar }: { perfil?: Perfil; roles: Rol[]; alTerminar: () => void }) {
   const guardar = useGuardarPerfil()
   const borrar = useBorrarPerfil()
   const [nombre, setNombre] = useState(perfil?.nombre ?? '')
   const [descripcion, setDescripcion] = useState(perfil?.descripcion ?? '')
-  const [funciones, setFunciones] = useState<Set<string>>(new Set(perfil?.funciones ?? ['usuario']))
-  const admin = funciones.has('administrador')
+  const [funciones, setFunciones] = useState<Set<string>>(new Set([...(perfil?.funciones ?? []), 'usuario']))
   const error = (guardar.error ?? borrar.error) as ErrorApi | null
 
   function alternar(clave: string) {
@@ -97,9 +93,9 @@ function Editor({ perfil, alTerminar }: { perfil?: Perfil; alTerminar: () => voi
       <fieldset>
         <legend className="mb-1.5 text-[13px] font-semibold text-tinta-700">Puede…</legend>
         <div className="divide-y divide-tinta-900/6 overflow-hidden rounded-2xl bg-papel-50 ring-1 ring-tinta-900/8">
-          {FUNCIONES.map((f) => {
-            const marcada = admin || funciones.has(f.clave)
-            const fija = f.clave === 'usuario' || (admin && f.clave !== 'administrador')
+          {roles.map((r) => ({ clave: r.nombre!, nombre: r.titulo!, detalle: r.descripcion ?? '' })).map((f) => {
+            const marcada = funciones.has(f.clave)
+            const fija = f.clave === 'usuario'
             return (
               <button key={f.clave} type="button" role="checkbox" aria-checked={marcada} disabled={fija}
                 onClick={() => alternar(f.clave)}
@@ -120,7 +116,7 @@ function Editor({ perfil, alTerminar }: { perfil?: Perfil; alTerminar: () => voi
       {error && <Aviso>{error.message}</Aviso>}
       <Boton bloque cargando={guardar.isPending} disabled={!nombre.trim()}
         onClick={() => guardar.mutate(
-          { id: perfil?.id, datos: { nombre, descripcion, funciones: admin ? ['administrador'] : [...funciones] } },
+          { id: perfil?.id, datos: { nombre, descripcion, funciones: [...funciones] } },
           { onSuccess: alTerminar },
         )}>
         {perfil ? 'Guardar' : 'Crear perfil'}
