@@ -16,6 +16,7 @@ import {
   useCancelar, useDiasComunes, useMarcarComun, useMisProximas, useQuitarComun, useReservar, useReservasDelMes,
   type DiaComun, type ReservaDia,
 } from './api'
+import { AprobarORechazar, PorAprobar } from './PorAprobar'
 
 const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
 
@@ -36,6 +37,7 @@ export function Reservas() {
     <>
       <Cabecera titulo="Reservas" />
       <main className="mx-auto max-w-lg space-y-6 px-5 pb-8">
+        <PorAprobar />
         <Calendario mes={mes} setMes={setMes} miId={yo?.usuario_id} alElegir={setSeleccionado} />
         <MisProximas alElegir={(d) => { setMes(inicioDeMes(d)); setSeleccionado(d) }} />
         <ReservasDelMes mes={mes} miId={yo?.usuario_id} alElegir={setSeleccionado} />
@@ -165,12 +167,13 @@ function CeldaDia({ dia, reserva, comun, miId, hoyDia, alElegir }: {
   const pasado = dia < hoyDia
   const mia = reserva && reserva.usuarioId === miId
   const ocupado = reserva && !mia
+  const pendiente = reserva && !reserva.confirmada && !pasado
   const numero = deDia(dia).getDate()
   const etiqueta = `${fechaLarga(dia)}${
     comun ? `, día común: ${comun.titulo}`
       : mia ? ', reservado por ti'
       : ocupado ? `, reservado por ${reserva.usuarioNombre}`
-      : pasado ? '' : ', libre'}`
+      : pasado ? '' : ', libre'}${pendiente ? ', pendiente de aprobar' : ''}`
 
   return (
     <button
@@ -185,7 +188,8 @@ function CeldaDia({ dia, reserva, comun, miId, hoyDia, alElegir }: {
         ${comun ? 'bg-oliva-600 text-papel-50' : ''}
         ${!reserva && !comun && !pasado ? 'text-tinta-900 active:bg-tinta-900/5' : ''}
         ${pasado ? (reserva || comun ? 'opacity-55' : 'opacity-35') : ''}
-        ${dia === hoyDia ? 'ring-2 ring-azafran-500 ring-inset' : ''}`}
+        ${dia === hoyDia ? 'ring-2 ring-azafran-500 ring-inset' : ''}
+        ${pendiente ? 'outline-2 outline-offset-2 outline-dashed outline-azafran-500' : ''}`}
     >
       {numero}
       {comun && <UsersRound aria-hidden className="absolute bottom-1.5 size-2.5 text-papel-50/80" />}
@@ -203,6 +207,7 @@ function Leyenda() {
     { clase: 'bg-azafran-400', texto: 'Tuyo' },
     { clase: 'bg-tinta-900', texto: 'Ocupado' },
     { clase: 'bg-oliva-600', texto: 'Común' },
+    { clase: 'outline-2 outline-dashed outline-azafran-500', texto: 'Sin aprobar' },
     { clase: 'bg-papel-50 ring-1 ring-inset ring-tinta-900/20', texto: 'Libre' },
   ]
   return (
@@ -293,6 +298,7 @@ function ReservasDelMes({ mes, miId, alElegir }: { mes: Dia; miId?: number; alEl
                   {r.descripcion && <span className="block truncate text-[14px] text-tinta-500">{r.descripcion}</span>}
                 </span>
                 {pasado && <span className="shrink-0 text-[12px] font-semibold text-tinta-400">Pasado</span>}
+                {!pasado && !r.confirmada && <EtiquetaPendiente />}
               </button>
             )
           })}
@@ -334,7 +340,7 @@ function MisProximas({ alElegir }: { alElegir: (d: Dia) => void }) {
                   <span className="block truncate font-semibold">{r.descripcion || 'Día reservado'}</span>
                   <span className="block truncate text-[14px] text-tinta-500">{fechaLarga(r.fechaReserva)}</span>
                 </span>
-                {cuandoEs(r.fechaReserva) && (
+                {!r.confirmada ? <EtiquetaPendiente /> : cuandoEs(r.fechaReserva) && (
                   <span className="shrink-0 rounded-full bg-tinta-900 px-2.5 py-1 text-[11px] font-bold text-azafran-300">
                     {cuandoEs(r.fechaReserva)}
                   </span>
@@ -370,6 +376,7 @@ function HojaDia({ dia, mes, alCerrar, alTerminar }: {
   const pasado = dia !== undefined && dia < hoy()
   const mia = reserva?.usuarioId === yo?.usuario_id
   const gestiona = tiene(P.RESERVAS_EDITAR)
+  const aprueba = tiene(P.RESERVAS_APROBAR)
   const error = reservar.error ?? cancelar.error ?? marcar.error ?? quitar.error
 
   function cerrar() {
@@ -426,6 +433,17 @@ function HojaDia({ dia, mes, alCerrar, alTerminar }: {
                   {reserva.descripcion && <p className="text-[14px] text-tinta-600">{reserva.descripcion}</p>}
                 </div>
               </div>
+
+              {!pasado && !reserva.confirmada && (
+                aprueba ? (
+                  <AprobarORechazar reserva={reserva} alDecidir={alTerminar} />
+                ) : (
+                  <p className="rounded-2xl bg-azafran-200/50 px-4 py-3 text-[14px] leading-snug text-tinta-700">
+                    <b>Pendiente de aprobar.</b> El día queda apartado; {mia ? 'te llegará un email' : 'la junta lo aprobará'} en cuanto
+                    {mia ? ' la junta lo apruebe.' : ' lo vea.'}
+                  </p>
+                )
+              )}
 
               {!pasado && (mia || gestiona) && tiene(P.RESERVAS_CANCELAR) &&
                 (confirmando ? (
@@ -498,7 +516,7 @@ function HojaDia({ dia, mes, alCerrar, alTerminar }: {
                 e.preventDefault()
                 reservar.mutate(
                   { fecha: dia, descripcion: descripcion.trim() },
-                  { onSuccess: () => alTerminar('¡Día reservado!') },
+                  { onSuccess: (r) => alTerminar(r?.confirmada ? '¡Día reservado!' : 'Reservado. Falta que lo apruebe la junta') },
                 )
               }}
             >
@@ -553,6 +571,14 @@ function SelectorModo({ modo, setModo }: { modo: 'reservar' | 'comun'; setModo: 
         </button>
       ))}
     </div>
+  )
+}
+
+function EtiquetaPendiente() {
+  return (
+    <span className="shrink-0 rounded-full bg-azafran-200 px-2.5 py-1 text-[11px] font-bold text-azafran-700">
+      Sin aprobar
+    </span>
   )
 }
 

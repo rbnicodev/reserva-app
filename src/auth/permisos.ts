@@ -4,6 +4,7 @@ export const P = {
   RESERVAS_CREAR: 'reservations.crear',
   RESERVAS_EDITAR: 'reservations.editar',
   RESERVAS_CANCELAR: 'reservations.cancelar',
+  RESERVAS_APROBAR: 'reservations.aprobar',
   MESAS_LISTAR: 'mesas.listar',
   MESAS_RESERVAR: 'mesas.reservar',
   MESAS_GESTIONAR: 'mesas.gestionar',
