@@ -7,6 +7,7 @@ import { dispositivoId } from '../../auth/sesion'
 import { Aviso, Boton, Campo } from '../../componentes/ui'
 import { Ornamento } from '../../componentes/marca'
 import { PortadaAcceso } from './PortadaAcceso'
+import { CUENTAS_DEMO, ES_DEMO, marcarInicioDemo } from '../../lib/demo'
 
 const PROVEEDORES = [
   { id: 'google', nombre: 'Google', ruta: '/api/auth/oauth/google/login' },
@@ -24,6 +25,7 @@ export function Login() {
   const [error, setError] = useState<string>()
   const [enviando, setEnviando] = useState(false)
   const [proveedorCargando, setProveedorCargando] = useState<string>()
+  const [entrandoDemo, setEntrandoDemo] = useState<keyof typeof CUENTAS_DEMO>()
   // Solo se muestran los proveedores con credenciales en el backend; mientras carga (o si falla), ninguno
   const { data: configurados = [] } = useQuery({
     queryKey: ['oauth', 'proveedores'],
@@ -45,6 +47,54 @@ export function Login() {
       setError(err instanceof ErrorApi ? err.message : 'No se ha podido iniciar sesión.')
       setEnviando(false)
     }
+  }
+
+  async function entrarEnDemo(como: keyof typeof CUENTAS_DEMO) {
+    setError(undefined)
+    setEntrandoDemo(como)
+    try {
+      await entrar(CUENTAS_DEMO[como].email, CUENTAS_DEMO[como].password)
+      marcarInicioDemo()
+    } catch (err) {
+      setError(err instanceof ErrorApi ? err.message : 'No se ha podido abrir la demo.')
+      setEntrandoDemo(undefined)
+    }
+  }
+
+  if (ES_DEMO) {
+    return (
+      <PortadaAcceso lema="Demo de la app">
+        <h1 className="text-[28px] leading-tight font-semibold">Pruébala</h1>
+        <p className="mt-1 text-tinta-500">
+          Entra en una peña inventada, solo para ti. Toca lo que quieras: dentro de una hora se borra todo y no se
+          envía ningún correo.
+        </p>
+        <div className="mt-6 space-y-3">
+          {error ? <Aviso>{error}</Aviso> : estadoRuta?.aviso && <Aviso>{estadoRuta.aviso}</Aviso>}
+          <Boton
+            bloque
+            cargando={entrandoDemo === 'socio'}
+            disabled={entrandoDemo !== undefined}
+            onClick={() => entrarEnDemo('socio')}
+          >
+            Entrar como socio
+          </Boton>
+          <Boton
+            bloque
+            variante="secundario"
+            cargando={entrandoDemo === 'junta'}
+            disabled={entrandoDemo !== undefined}
+            onClick={() => entrarEnDemo('junta')}
+          >
+            Entrar como junta
+          </Boton>
+        </div>
+        <p className="mt-6 text-center text-[13px] leading-relaxed text-tinta-500">
+          Como socio ves lo que ve cualquier socio: reservar, comidas, tablón y tu cuenta. Como junta, además, la
+          tesorería, las existencias, los socios y los ajustes.
+        </p>
+      </PortadaAcceso>
+    )
   }
 
   async function conProveedor(p: (typeof PROVEEDORES)[number]) {

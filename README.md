@@ -5,6 +5,15 @@ Frontend de [aljawas-backend](https://github.com/rbnicodev/aljawas-backend). Pen
 **Stack:** React 19, Vite, TypeScript, Tailwind CSS 4, TanStack Query, React Router. El cliente de la API
 (`openapi-fetch`) se tipa con el contrato OpenAPI del backend.
 
+## Demo
+
+https://aljawas-a3504.web.app: una peña inventada para probar la app, con botones para entrar como socio o como
+junta. También con credenciales: `socio@demo` / `demo` o `junta@demo` / `demo`. Cada entrada tiene sus propios datos
+de ejemplo, que se borran a la hora; no se envían correos.
+
+Es la build con `VITE_DEMO=true` (ver `src/lib/demo.ts`) contra el backend de demo. La publica el CD en cada push a
+master. En local: `VITE_DEMO=true npm run dev` con el backend arrancado con `-Daljawas.demo.activa=true`.
+
 ## Arrancar
 
 ```bash

@@ -1,9 +1,11 @@
-import { NavLink, Navigate, Outlet, useLocation } from 'react-router'
+import { useEffect } from 'react'
+import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
 import { CircleUserRound, Home, RefreshCw, WifiOff } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { Boton } from '../componentes/ui'
 import { Logo } from '../componentes/marca'
 import { MODULOS } from './modulos'
+import { AVISO_DEMO_CADUCADA, ES_DEMO, demoCaducada, olvidarDemo } from '../lib/demo'
 
 /** Exige sesión: sin ella manda al login recordando a dónde se iba. */
 export function ConSesion() {
@@ -37,7 +39,21 @@ export function ConSesion() {
 
 /** Contenido arriba y barra de pestañas abajo, al alcance del pulgar. */
 function EstructuraApp() {
-  const { tiene } = useAuth()
+  const { tiene, salir } = useAuth()
+  const navigate = useNavigate()
+
+  // En la demo, a la hora el servidor borra los datos: se cierra la sesión antes de que todo empiece a fallar
+  useEffect(() => {
+    if (!ES_DEMO) return
+    const comprobar = () => {
+      if (!demoCaducada()) return
+      olvidarDemo()
+      void salir().then(() => navigate('/login', { replace: true, state: { aviso: AVISO_DEMO_CADUCADA } }))
+    }
+    comprobar()
+    const id = setInterval(comprobar, 20_000)
+    return () => clearInterval(id)
+  }, [salir, navigate])
   const pestanas = [
     { ruta: '/', titulo: 'Inicio', icono: Home },
     ...MODULOS.filter((m) => m.enBarra && tiene(...m.permisos)).map((m) => ({
@@ -49,12 +65,17 @@ function EstructuraApp() {
   ]
 
   return (
-    <div className="min-h-dvh pb-[calc(4.5rem+env(safe-area-inset-bottom))]">
+    <div className={`min-h-dvh ${ES_DEMO ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]'}`}>
       <Outlet />
       <nav
         aria-label="Secciones"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-tinta-900/8 bg-papel-50/90 pb-seguro backdrop-blur-xl"
       >
+        {ES_DEMO && (
+          <p className="bg-azafran-300/70 py-1 text-center text-[12px] font-semibold text-tinta-900">
+            Demo · datos inventados que se borran a la hora
+          </p>
+        )}
         <ul className="mx-auto flex max-w-lg">
           {pestanas.map(({ ruta, titulo, icono: Icono }) => (
             <li key={ruta} className="flex-1">
