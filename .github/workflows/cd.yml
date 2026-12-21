@@ -51,3 +51,41 @@ jobs:
           firebaseServiceAccount: ${{ env.CUENTA }}
           projectId: aljawas-app
           channelId: live
+
+  # Demo pública en la dirección de la app antigua (proyecto «aljawas-a3504»), que sustituye: build con VITE_DEMO
+  # contra el backend de demo (/demo de la misma API). Se salta mientras no exista el secret de ese proyecto.
+  demo:
+    name: Demo en Firebase Hosting (aljawas-a3504)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: produccion
+    env:
+      CUENTA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_ALJAWAS_A3504 }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build de la demo
+        run: npm run build
+        env:
+          VITE_API_URL: ${{ vars.API_URL }}/demo
+          VITE_DEMO: 'true'
+      - name: Comprobar configuración
+        id: hay
+        run: |
+          if [ -z "${{ vars.API_URL }}" ] || [ -z "$CUENTA" ]; then
+            echo "::warning::Falta el secret FIREBASE_SERVICE_ACCOUNT_ALJAWAS_A3504: la demo no se publica."
+            echo "si=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "si=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: steps.hay.outputs.si == 'true'
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ env.CUENTA }}
+          projectId: aljawas-a3504
+          channelId: live
