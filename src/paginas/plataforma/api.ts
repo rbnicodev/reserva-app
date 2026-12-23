@@ -7,6 +7,7 @@ export type Local = Esquemas['LocalResponseDto']
 export type DatosLocal = Esquemas['DatosLocalDto']
 export type Ajuste = Esquemas['AjusteDto']
 export type ParametroComun = Esquemas['ParametroComunDto']
+export type Mensaje = Esquemas['MensajeGeneralDto']
 export type Cambio = Esquemas['CambioPlataforma']
 
 const CLAVE = 'plataforma'
@@ -126,7 +127,6 @@ export function useAjustes() {
 
 export function useGuardarAjustes() {
   const refrescar = useRefrescar()
-  const qc = useQueryClient()
   return useMutation({
     mutationFn: async (cambios: { ajuste: Ajuste; valor: string }[]) => {
       for (const { ajuste, valor } of cambios) {
@@ -136,7 +136,31 @@ export function useGuardarAjustes() {
         else await pedir(api.PUT('/api/plataforma/ajustes/{clave}', { params, body: { valor } }))
       }
     },
-    onSettled: () => Promise.all([refrescar(), qc.invalidateQueries({ queryKey: CLAVE_AVISO })]),
+    onSettled: refrescar,
+  })
+}
+
+// ---------- Mensaje para todos ----------
+
+export function useMensaje() {
+  return useQuery({ queryKey: [CLAVE, 'mensaje'], queryFn: () => pedir(api.GET('/api/plataforma/aviso/programacion')) })
+}
+
+export function usePublicarMensaje() {
+  const refrescar = useRefrescar()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (datos: Esquemas['PublicarMensajeDto']) => pedir(api.PUT('/api/plataforma/aviso', { body: datos })),
+    onSuccess: () => Promise.all([refrescar(), qc.invalidateQueries({ queryKey: CLAVE_AVISO })]),
+  })
+}
+
+export function useQuitarMensaje() {
+  const refrescar = useRefrescar()
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: () => pedir(api.DELETE('/api/plataforma/aviso')),
+    onSuccess: () => Promise.all([refrescar(), qc.invalidateQueries({ queryKey: CLAVE_AVISO })]),
   })
 }
 

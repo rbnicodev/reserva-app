@@ -1,18 +1,21 @@
-import { History, ListChecks, Mail } from 'lucide-react'
+import { History, ListChecks, Mail, Megaphone } from 'lucide-react'
 import { Aviso, Boton, FilaEnlace, Tarjeta } from '../../componentes/ui'
 import { BotonTema } from '../../componentes/BotonTema'
 import { Logo, Patron } from '../../componentes/marca'
 import { haceCuanto } from '../../lib/fechas'
+import { VERSION_APP } from '../../lib/version'
 import { useAuth } from '../../auth/AuthProvider'
 import { Seccion } from '../pagos/comun'
-import { useProbarCorreo, useResumen } from './api'
+import { useMensaje, useProbarCorreo, useResumen } from './api'
 import { FilaLocal } from './Locales'
+import { resumenMensaje } from './Mensaje'
 import { plural, SinDatos, tamano } from './comun'
 
 /** Portada del god: cómo está la plataforma y qué local necesita algo. */
 export function Plataforma() {
   const consulta = useResumen()
   const { data } = consulta
+  const { data: mensaje } = useMensaje()
   const locales = data?.locales ?? []
   const activos = locales.filter((l) => l.activo)
   const sinAdministrador = activos.filter((l) => l.administrador !== 'ACTIVO')
@@ -50,6 +53,8 @@ export function Plataforma() {
         )}
 
         <Tarjeta className="divide-y divide-tinta-900/6 overflow-hidden">
+          <FilaEnlace a="/plataforma/mensaje" icono={<Megaphone className="size-5" aria-hidden />} titulo="Mensaje para todos"
+            detalle={resumenMensaje(mensaje)} />
           <FilaEnlace a="/plataforma/valores" icono={<ListChecks className="size-5" aria-hidden />} titulo="Normas comunes"
             detalle="Con las que empieza cada local nuevo" />
           <FilaEnlace a="/plataforma/registro" icono={<History className="size-5" aria-hidden />} titulo="Registro de cambios"
@@ -60,7 +65,8 @@ export function Plataforma() {
           <Seccion titulo="Sistema">
             <Tarjeta className="p-5">
               <dl className="space-y-2.5 text-[14px]">
-                <Linea nombre="Versión" valor={data.version} />
+                <Linea nombre="Versión de la app" valor={VERSION_APP} />
+                <Linea nombre="Versión del servidor" valor={data.version} />
                 <Linea nombre="En marcha desde" valor={data.arrancadoEn && haceCuanto(data.arrancadoEn)} />
                 <Linea nombre="Base de datos" valor={tamano(data.tamanoBaseDatos)} />
                 <Linea nombre="Última migración" valor={data.migracion} />

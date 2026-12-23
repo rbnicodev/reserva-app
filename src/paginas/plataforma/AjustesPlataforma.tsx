@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Cabecera } from '../../componentes/Cabecera'
 import { Aviso, Campo, Tarjeta } from '../../componentes/ui'
 import { BarraCambios, Contador } from '../ajustes/Normas'
-import { AreaTexto, Seccion } from '../pagos/comun'
+import { Seccion } from '../pagos/comun'
 import { useAjustes, useGuardarAjustes, type Ajuste } from './api'
 import { plural, SinDatos } from './comun'
 
@@ -68,14 +68,13 @@ export function AjustesPlataforma() {
   useEffect(() => {
     if (guardado || guardar.error) window.scrollTo({ top: 0, behavior: 'smooth' })
   }, [guardado, guardar.error])
-  const ajustes = consulta.data
+  const ajustes = consulta.data?.filter((a) => a.clave !== AVISO) // tiene su pantalla: Mensaje.tsx
   if (!ajustes) return <><Cabecera titulo="Ajustes" /><SinDatos consulta={consulta} /></>
 
   const valor = (a: Ajuste) => cambios[a.clave!] ?? a.valor ?? ''
   const cambiar = (a: Ajuste, v: string) => { setGuardado(false); setCambios((c) => ({ ...c, [a.clave!]: v })) }
   const pendientes = ajustes.filter((a) => valor(a).trim() !== (a.valor ?? ''))
-  const aviso = ajustes.find((a) => a.clave === AVISO)
-  const secciones = [...new Set(ajustes.filter((a) => a !== aviso).map((a) => a.seccion ?? ''))]
+  const secciones = [...new Set(ajustes.map((a) => a.seccion ?? ''))]
 
   return (
     <>
@@ -83,20 +82,10 @@ export function AjustesPlataforma() {
       <main className="mx-auto max-w-lg space-y-6 px-5 pb-40">
         {guardado && !pendientes.length && <Aviso tipo="exito">Ajustes guardados. Ya valen para todos.</Aviso>}
         {guardar.error && <Aviso>{guardar.error.message}</Aviso>}
-        {aviso && (
-          <Seccion titulo="Mensaje para todos">
-            <AreaTexto etiqueta="Sale arriba en la app y al entrar" valor={valor(aviso)}
-              placeholder="El domingo de 9 a 10 la app no funcionará por mantenimiento."
-              alCambiar={(x) => cambiar(aviso, x.slice(0, aviso.maximo ?? 500))} />
-            <p className="mt-1.5 px-1 text-[13px] text-tinta-500">
-              Vacío: no se muestra. {valor(aviso).length > 400 && `${valor(aviso).length} de ${aviso.maximo} letras.`}
-            </p>
-          </Seccion>
-        )}
         {secciones.map((s) => (
           <Seccion key={s} titulo={s}>
             <Tarjeta className="divide-y divide-tinta-900/6 overflow-hidden">
-              {ajustes.filter((a) => a !== aviso && (a.seccion ?? '') === s).map((a) => (
+              {ajustes.filter((a) => (a.seccion ?? '') === s).map((a) => (
                 <Control key={a.clave} ajuste={a} valor={valor(a)} alCambiar={(v) => cambiar(a, v)} />
               ))}
             </Tarjeta>

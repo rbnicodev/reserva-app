@@ -47,6 +47,7 @@ import { FichaLocal } from './paginas/plataforma/FichaLocal'
 import { EditarLocal, NuevoLocal } from './paginas/plataforma/FormularioLocal'
 import { NormasLocal, ValoresComunes } from './paginas/plataforma/NormasLocales'
 import { AjustesPlataforma } from './paginas/plataforma/AjustesPlataforma'
+import { MensajeParaTodos } from './paginas/plataforma/Mensaje'
 import { Registro } from './paginas/plataforma/Registro'
 
 const queryClient = new QueryClient({
@@ -110,6 +111,7 @@ const router = createBrowserRouter([
       { path: 'plataforma/locales/:id/editar', element: <EditarLocal /> },
       { path: 'plataforma/locales/:id/normas', element: <NormasLocal /> },
       { path: 'plataforma/ajustes', element: <AjustesPlataforma /> },
+      { path: 'plataforma/mensaje', element: <MensajeParaTodos /> },
       { path: 'plataforma/valores', element: <ValoresComunes /> },
       { path: 'plataforma/registro', element: <Registro /> },
       { path: '*', element: <Navigate to="/" replace /> },
