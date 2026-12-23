@@ -46,7 +46,7 @@ export function InvitacionPush() {
         <div>
           <h2 className="font-display text-[19px] font-semibold">Entérate al momento</h2>
           <p className="mt-0.5 text-[14px] leading-snug text-tinta-700">
-            Recibe avisos de tus reservas y del tablón en este dispositivo, aunque tengas la app cerrada.
+            Recibe avisos de tus reservas, las mesas, tus pagos y el tablón en este dispositivo, aunque tengas la app cerrada.
           </p>
         </div>
       </div>
