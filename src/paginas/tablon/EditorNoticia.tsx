@@ -69,7 +69,7 @@ export function EditorNoticia({ noticia, alTerminar }: { noticia?: Noticia; alTe
         </label>
       </main>
 
-      <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-tinta-900/8 bg-papel-50/95 backdrop-blur-xl">
+      <div className="barra-accion fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-tinta-900/8 bg-papel-50/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-lg gap-3 px-5 py-3">
           {noticia ? (
             <>

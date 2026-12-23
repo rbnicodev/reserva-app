@@ -288,7 +288,7 @@ export function AreaTexto({ etiqueta, valor, alCambiar, placeholder }: {
 /** Barra fija sobre las pestañas con la acción principal del formulario. */
 export function BarraAccion({ children }: { children: ReactNode }) {
   return (
-    <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-tinta-900/8 bg-papel-50/95 backdrop-blur-xl">
+    <div className="barra-accion fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-tinta-900/8 bg-papel-50/95 backdrop-blur-xl">
       <div className="mx-auto flex max-w-lg gap-3 px-5 py-3">{children}</div>
     </div>
   )
