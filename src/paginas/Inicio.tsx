@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { BotonTema } from '../componentes/BotonTema'
+import { InvitacionPush } from '../componentes/InvitacionPush'
 import { Logo, Patron } from '../componentes/marca'
 import { MODULOS, type Modulo } from '../app/modulos'
 import { P } from '../auth/permisos'
@@ -55,6 +56,7 @@ export function Inicio() {
 
       <main className="mx-auto max-w-lg px-5 pt-6 pb-8">
         <div className="mb-6 empty:hidden"><PorAprobar /></div>
+        <div className="mb-6 empty:hidden"><InvitacionPush /></div>
         {aviso && (
           <section className="mb-6 animate-entrar">
             <h2 className="mb-2 px-1 font-sans text-[12px] font-bold tracking-[0.14em] text-tinta-500 uppercase">En el tablón</h2>

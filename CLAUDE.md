@@ -64,7 +64,8 @@ tag `vX.Y.Z` → merge a develop. Conventional Commits en español; los de un as
   hasta cerrar sesión). En oscuro las variables se dan la vuelta (`styles.css`): usa siempre los colores del tema, nunca
   `dark:` ni colores sueltos, y `color-fijo` en lo que deba verse igual en los dos. Se revisa cada pantalla en ambos.
 - `public/sw.js` es **solo** para las notificaciones push: sin `fetch` ni cachés, para que nadie se quede con una versión
-  antigua. Lo demás está en `src/lib/push.ts` y `src/paginas/Notificaciones.tsx`.
+  antigua. Lo demás está en `src/lib/push.ts`, `src/paginas/Notificaciones.tsx` y `src/componentes/InvitacionPush.tsx`
+  (tarjeta de Inicio). El permiso se pide siempre al pulsar un botón, nunca solo.
 - El icono de la app es la última «a» del logotipo (`aljawas-logo.svg`), dorada sobre tinta. Si cambia, cambian todos los
   tamaños de `public/` (favicon, `icono-*`, `apple-touch-icon`); el adaptable y el de iPhone van sin esquinas redondeadas.
 - La versión (`package.json`) se ve en Cuenta, y `AvisoVersion` ofrece actualizar si `/version.json` trae otra: cada
