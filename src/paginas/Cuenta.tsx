@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthProvider'
 import { api, ErrorApi, pedir } from '../api/cliente'
 import { Aviso, Boton, Campo, FilaEnlace, Tarjeta } from '../componentes/ui'
 import { Cabecera } from '../componentes/Cabecera'
+import { VERSION_APP } from '../lib/version'
 
 export function Cuenta() {
   const { yo, salir } = useAuth()
@@ -55,6 +56,9 @@ export function Cuenta() {
         >
           Cerrar sesión
         </Boton>
+
+        {/* Para que un socio pueda decir cuál ve si se le quedó abierta una antigua */}
+        <p className="pt-2 pb-6 text-center text-[13px] text-tinta-500">Versión {VERSION_APP}</p>
       </main>
     </>
   )
