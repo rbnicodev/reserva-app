@@ -27,7 +27,7 @@ export function Hoja({ abierta, alCerrar, titulo, children }: {
       onClose={alCerrar}
       onClick={(e) => e.target === ref.current && alCerrar()}
       aria-label={titulo}
-      className="m-0 mt-auto w-full max-w-none bg-transparent p-0 backdrop:bg-tinta-950/45 backdrop:backdrop-blur-[2px]
+      className="m-0 mt-auto w-full max-w-none bg-transparent p-0 backdrop:bg-black/50 backdrop:backdrop-blur-[2px]
         open:animate-[subir_260ms_cubic-bezier(0.2,0.8,0.2,1)] sm:mx-auto sm:mb-6 sm:max-w-md"
     >
       <div className="rounded-t-[1.75rem] bg-papel-100 px-5 pt-2 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-[1.75rem]">

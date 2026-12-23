@@ -67,12 +67,12 @@ export function EditorFotos({ ids, alCambiar }: { ids: number[]; alCambiar: (ids
             ) : (
               <button type="button" aria-label="Usar de portada"
                 onClick={() => alCambiar([id, ...ids.filter((x) => x !== id)])}
-                className="absolute bottom-1 left-1 grid size-9 place-items-center rounded-full bg-tinta-900/60 text-papel-50 backdrop-blur">
+                className="absolute bottom-1 left-1 grid size-9 place-items-center color-fijo rounded-full bg-tinta-900/60 text-papel-50 backdrop-blur">
                 <Star className="size-4" aria-hidden />
               </button>
             )}
             <button type="button" aria-label="Quitar la foto" onClick={() => alCambiar(ids.filter((x) => x !== id))}
-              className="absolute top-1 right-1 grid size-9 place-items-center rounded-full bg-tinta-900/60 text-papel-50 backdrop-blur">
+              className="absolute top-1 right-1 grid size-9 place-items-center color-fijo rounded-full bg-tinta-900/60 text-papel-50 backdrop-blur">
               <X className="size-4" aria-hidden />
             </button>
           </li>
@@ -160,7 +160,7 @@ function Visor({ ids, inicio, alCerrar }: { ids: number[]; inicio: number; alCer
   }, [inicio])
 
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Fotos" className="fixed inset-0 z-50 bg-tinta-950 animate-entrar">
+    <div role="dialog" aria-modal="true" aria-label="Fotos" className="fixed inset-0 z-50 color-fijo bg-tinta-950 animate-entrar">
       <div ref={carril} onScroll={(e) => setActual(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
         className="flex h-full snap-x snap-mandatory overflow-x-auto overscroll-contain [scrollbar-width:none]">
         {ids.map((id) => (
@@ -170,11 +170,11 @@ function Visor({ ids, inicio, alCerrar }: { ids: number[]; inicio: number; alCer
         ))}
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between p-4 pt-[max(1rem,env(safe-area-inset-top))]">
-        <span className="rounded-full bg-tinta-900/70 px-3 py-1 text-[14px] font-semibold text-papel-100 tabular-nums">
+        <span className="color-fijo rounded-full bg-tinta-900/70 px-3 py-1 text-[14px] font-semibold text-papel-100 tabular-nums">
           {ids.length > 1 ? `${actual + 1} / ${ids.length}` : ''}
         </span>
         <button type="button" onClick={() => history.back()} aria-label="Cerrar"
-          className="pointer-events-auto grid size-11 place-items-center rounded-full bg-tinta-900/70 text-papel-50">
+          className="pointer-events-auto grid size-11 place-items-center color-fijo rounded-full bg-tinta-900/70 text-papel-50">
           <X className="size-5" aria-hidden />
         </button>
       </div>

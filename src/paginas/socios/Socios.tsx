@@ -45,7 +45,7 @@ export function Socios() {
             return (
               <button key={v} role="tab" aria-selected={activa} type="button"
                 onClick={() => setParams(v === 'bajas' ? { ver: 'bajas' } : {}, { replace: true })}
-                className={`h-10 rounded-xl ${activa ? 'bg-papel-50 shadow-tarjeta' : 'text-tinta-500'}`}>
+                className={`h-10 rounded-xl ${activa ? 'bg-elegido shadow-tarjeta' : 'text-tinta-500'}`}>
                 {v === 'activos' ? 'Socios' : 'Bajas'}
               </button>
             )
