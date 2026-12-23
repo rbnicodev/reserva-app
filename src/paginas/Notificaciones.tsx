@@ -8,7 +8,7 @@ import { Aviso, Boton, Cargando, Interruptor, Tarjeta } from '../componentes/ui'
 import { Cabecera } from '../componentes/Cabecera'
 import { activar, desactivar, probar, sincronizar, soporte, type PreferenciaPush, type TipoPush } from '../lib/push'
 
-const DISPOSITIVO = ['notificaciones', 'dispositivo'] as const
+export const DISPOSITIVO = ['notificaciones', 'dispositivo'] as const
 
 const TEXTOS: Record<TipoPush, { titulo: string; ayuda: string }> = {
   RESERVAS: { titulo: 'Mis reservas', ayuda: 'Cuando se aprueba, se rechaza o te cancelan una reserva del local.' },
