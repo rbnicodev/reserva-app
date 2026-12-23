@@ -78,6 +78,11 @@ export const deFechaHora = (iso: string) => new Date(iso)
 export const horaDe = (iso: string) => fmtHora.format(deFechaHora(iso))
 export const limiteCorto = (iso: string) => fmtLimite.format(deFechaHora(iso)).replace('.', '')
 
+const fmtFechaHora = new Intl.DateTimeFormat('es-ES', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+
+/** "jue, 24 dic, 18:00" */
+export const fechaHoraCorta = (iso: string) => fmtFechaHora.format(deFechaHora(iso)).replaceAll('.', '')
+
 const fmtFechaCorta = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' })
 
 /** "hace 5 min", "hace 3 h", "ayer", "12 dic" para una marca de tiempo pasada. */

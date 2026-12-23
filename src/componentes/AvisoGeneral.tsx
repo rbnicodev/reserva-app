@@ -9,7 +9,9 @@ export function AvisoGeneral({ enLogin }: { enLogin?: boolean }) {
   const { data } = useQuery({
     queryKey: CLAVE_AVISO,
     queryFn: async () => (await pedir(api.GET('/api/plataforma/aviso')))?.texto ?? '',
-    staleTime: 5 * 60_000,
+    // Puede estar programado o caducar: se mira cada minuto mientras la app está a la vista
+    staleTime: 60_000,
+    refetchInterval: 60_000,
     retry: false,
   })
   if (!data) return null

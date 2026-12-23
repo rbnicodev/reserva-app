@@ -11,6 +11,7 @@ function describir(c: Cambio): string {
   const ruta = c.ruta ?? ''
   const clave = decodeURIComponent(ruta.split('/').pop() ?? '')
   if (ruta.endsWith('/correo-prueba')) return 'Correo de prueba enviado'
+  if (ruta === '/api/plataforma/aviso') return c.accion === 'DELETE' ? 'Mensaje para todos quitado' : 'Mensaje para todos'
   if (ruta.endsWith('/reactivar')) return 'Local reactivado'
   if (ruta.endsWith('/administrador')) return 'Administrador invitado'
   if (/\/api\/locales\/?$/.test(ruta)) return 'Local creado'
