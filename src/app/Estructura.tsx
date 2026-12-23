@@ -1,15 +1,16 @@
 import { useEffect } from 'react'
 import { NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router'
-import { CircleUserRound, Home, RefreshCw, WifiOff } from 'lucide-react'
+import { Building2, CircleUserRound, Home, RefreshCw, SlidersHorizontal, WifiOff } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
 import { Boton } from '../componentes/ui'
 import { Logo } from '../componentes/marca'
 import { MODULOS } from './modulos'
+import { AvisoGeneral } from '../componentes/AvisoGeneral'
 import { AVISO_DEMO_CADUCADA, ES_DEMO, demoCaducada, olvidarDemo } from '../lib/demo'
 
 /** Exige sesión: sin ella manda al login recordando a dónde se iba. */
 export function ConSesion() {
-  const { estado, reintentar } = useAuth()
+  const { estado, reintentar, yo } = useAuth()
   const location = useLocation()
 
   if (estado === 'anonimo') return <Navigate to="/login" replace state={{ desde: location.pathname }} />
@@ -34,12 +35,23 @@ export function ConSesion() {
       </div>
     )
   }
+  // El god solo tiene la plataforma y su cuenta; los demás, todo menos la plataforma
+  const enPlataforma = /^\/plataforma(\/|$)/.test(location.pathname)
+  if (yo?.es_god && !enPlataforma && location.pathname !== '/cuenta') return <Navigate to="/plataforma" replace />
+  if (!yo?.es_god && enPlataforma) return <Navigate to="/" replace />
   return <EstructuraApp />
 }
 
+const PESTANAS_GOD = [
+  { ruta: '/plataforma', titulo: 'Inicio', icono: Home },
+  { ruta: '/plataforma/locales', titulo: 'Locales', icono: Building2 },
+  { ruta: '/plataforma/ajustes', titulo: 'Ajustes', icono: SlidersHorizontal },
+  { ruta: '/cuenta', titulo: 'Cuenta', icono: CircleUserRound },
+]
+
 /** Contenido arriba y barra de pestañas abajo, al alcance del pulgar. */
 function EstructuraApp() {
-  const { tiene, salir } = useAuth()
+  const { tiene, salir, yo } = useAuth()
   const navigate = useNavigate()
 
   // En la demo, a la hora el servidor borra los datos: se cierra la sesión antes de que todo empiece a fallar
@@ -54,7 +66,7 @@ function EstructuraApp() {
     const id = setInterval(comprobar, 20_000)
     return () => clearInterval(id)
   }, [salir, navigate])
-  const pestanas = [
+  const pestanas = yo?.es_god ? PESTANAS_GOD : [
     { ruta: '/', titulo: 'Inicio', icono: Home },
     ...MODULOS.filter((m) => m.enBarra && tiene(...m.permisos)).map((m) => ({
       ruta: m.ruta,
@@ -66,6 +78,7 @@ function EstructuraApp() {
 
   return (
     <div className={`min-h-dvh ${ES_DEMO ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]'}`}>
+      <AvisoGeneral />
       <Outlet />
       <nav
         aria-label="Secciones"
@@ -81,7 +94,7 @@ function EstructuraApp() {
             <li key={ruta} className="flex-1">
               <NavLink
                 to={ruta}
-                end={ruta === '/'}
+                end={ruta === '/' || ruta === '/plataforma'}
                 className={({ isActive }) =>
                   `group flex h-[4.5rem] flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors
                    ${isActive ? 'text-tinta-900' : 'text-tinta-400'}`

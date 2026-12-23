@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { AvisoGeneral } from '../../componentes/AvisoGeneral'
 import { Logo, Patron } from '../../componentes/marca'
 
 /**
@@ -18,7 +19,10 @@ export function PortadaAcceso({ lema, children }: { lema?: string; children: Rea
         {lema && <p className="mt-3 text-[13px] font-medium tracking-[0.2em] text-azafran-200/80 uppercase">{lema}</p>}
       </header>
       <main className="relative -mt-6 rounded-t-[2rem] bg-papel-100 px-6 pt-8 pb-[max(2rem,env(safe-area-inset-bottom))] shadow-flotante">
-        <div className="mx-auto w-full max-w-sm animate-entrar">{children}</div>
+        <div className="mx-auto w-full max-w-sm animate-entrar">
+          <AvisoGeneral enLogin />
+          {children}
+        </div>
       </main>
     </div>
   )

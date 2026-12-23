@@ -51,8 +51,10 @@ tag `vX.Y.Z` → merge a develop. Conventional Commits en español; los de un as
 
 - `src/api/cliente.ts`: `pedir(api.GET(...))` devuelve el `data` o lanza `ErrorApi` (código y mensaje del backend).
   Renueva la sesión sola con 401, y con 403 `SIN_PERMISOS` (permisos nuevos), una vez.
-- `src/auth`: `useAuth()` → `yo` y `tiene(...permisos)` (cualquiera de ellos; el god, todos). Constantes en
+- `src/auth`: `useAuth()` → `yo` y `tiene(...permisos)` (cualquiera de ellos; el god, ninguno). Constantes en
   `permisos.ts`. Las pantallas y botones se muestran según permisos, pero quien decide es el backend.
+- El god (`yo.es_god`) tiene su propia navegación en `/plataforma` (`src/paginas/plataforma/`) y no entra en las
+  secciones de los socios: el backend le responde 403. Lo separa `ConSesion` (`src/app/Estructura.tsx`).
 - `src/app/modulos.tsx`: las tarjetas de Inicio y sus permisos. Las rutas, en `src/main.tsx`.
 - `src/componentes/ui.tsx`: `Boton`, `Campo`, `Tarjeta`, `Aviso`, `Cargando`, `FilaEnlace`; `Hoja` y `Cabecera`
   aparte. Usa estos antes de crear otros.

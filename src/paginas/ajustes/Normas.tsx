@@ -1,15 +1,14 @@
-import { useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Navigate } from 'react-router'
 import { Minus, Plus } from 'lucide-react'
 import { useAuth } from '../../auth/AuthProvider'
 import { P } from '../../auth/permisos'
-import { ErrorApi } from '../../api/cliente'
 import { Cabecera } from '../../componentes/Cabecera'
 import { Aviso, Boton, Cargando, Tarjeta } from '../../componentes/ui'
 import { BarraAccion, Seccion } from '../pagos/comun'
 import { useGuardarParametros, useParametros } from './api'
 
-type Norma = {
+export type Norma = {
   clave: string
   titulo: string
   ayuda: string
@@ -25,7 +24,9 @@ const PLAZOS = [0, 1, 2, 3, 4, 6, 8, 12, 18, 24, 36, 48, 72, 96, 120, 168, 240, 
 
 const horas = (n: number) => (n === 0 ? 'Sin plazo' : n % 24 === 0 ? `${n / 24} ${n === 24 ? 'día' : 'días'} antes` : `${n} h antes`)
 
-const GRUPOS: { titulo: string; normas: Norma[] }[] = [
+export type GrupoNormas = { titulo: string; normas: Norma[] }
+
+export const GRUPOS: GrupoNormas[] = [
   {
     titulo: 'Mesas',
     normas: [
@@ -61,25 +62,46 @@ const GRUPOS: { titulo: string; normas: Norma[] }[] = [
 /** Normas del local con textos de andar por casa y botones − / + en lugar de claves técnicas. */
 export function Normas() {
   const { tiene } = useAuth()
-  const { data, isLoading } = useParametros()
+  const { data } = useParametros()
   const guardar = useGuardarParametros()
-  const [cambios, setCambios] = useState<Record<string, number>>({})
-  const [guardado, setGuardado] = useState(false)
 
   if (!tiene(P.ADMIN_PARAMETROS)) return <Navigate to="/" replace />
-  if (isLoading || !data) return <><Cabecera titulo="Normas" volver /><Cargando /></>
+  return (
+    <EditorNormas titulo="Normas" grupos={GRUPOS} parametros={data} guardando={guardar.isPending} error={guardar.error}
+      alGuardar={(cambios, alTerminar) => guardar.mutate(cambios, { onSuccess: alTerminar })} />
+  )
+}
 
-  const original = Object.fromEntries(data.map((p) => [p.clave!, Number(p.valor ?? 0)]))
+/** Lista de normas con sus cambios sin guardar. Solo pinta las que vienen en `parametros`. */
+export function EditorNormas({ titulo, intro, grupos, parametros, guardando, error, alGuardar }: {
+  titulo: string
+  intro?: ReactNode
+  grupos: GrupoNormas[]
+  parametros?: { clave?: string; valor?: string }[]
+  guardando: boolean
+  error: Error | null
+  alGuardar: (cambios: Record<string, string>, alTerminar: () => void) => void
+}) {
+  const [cambios, setCambios] = useState<Record<string, number>>({})
+  const [guardado, setGuardado] = useState(false)
+  // El resultado sale arriba del todo y el botón de guardar está abajo
+  useEffect(() => {
+    if (guardado || error) window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [guardado, error])
+  if (!parametros) return <><Cabecera titulo={titulo} volver />{error ? null : <Cargando />}</>
+
+  const original = Object.fromEntries(parametros.map((p) => [p.clave!, Number(p.valor || 0)]))
   const valor = (c: string) => cambios[c] ?? original[c] ?? 0
   const pendientes = Object.entries(cambios).filter(([c, n]) => n !== original[c])
 
   return (
     <>
-      <Cabecera titulo="Normas" volver />
+      <Cabecera titulo={titulo} volver />
       <main className="mx-auto max-w-lg space-y-6 px-5 pb-40">
         {guardado && !pendientes.length && <Aviso tipo="exito">Normas guardadas.</Aviso>}
-        {guardar.error && <Aviso>{(guardar.error as ErrorApi).message}</Aviso>}
-        {GRUPOS.map((g) => (
+        {error && <Aviso>{error.message}</Aviso>}
+        {intro}
+        {grupos.map((g) => (
           <Seccion key={g.titulo} titulo={g.titulo}>
             <Tarjeta className="divide-y divide-tinta-900/6 overflow-hidden">
               {g.normas.filter((n) => n.clave in original).map((n) => (
@@ -90,22 +112,32 @@ export function Normas() {
           </Seccion>
         ))}
         {pendientes.length > 0 && (
-          <BarraAccion>
-            <Boton variante="secundario" onClick={() => setCambios({})}>Deshacer</Boton>
-            <Boton bloque className="flex-1" cargando={guardar.isPending}
-              onClick={() => guardar.mutate(Object.fromEntries(pendientes.map(([c, n]) => [c, String(n)])), {
-                onSuccess: () => { setCambios({}); setGuardado(true) },
-              })}>
-              Guardar {pendientes.length === 1 ? '1 cambio' : `${pendientes.length} cambios`}
-            </Boton>
-          </BarraAccion>
+          <BarraCambios cuantos={pendientes.length} guardando={guardando} alDeshacer={() => setCambios({})}
+            alGuardar={() => alGuardar(Object.fromEntries(pendientes.map(([c, n]) => [c, String(n)])),
+              () => { setCambios({}); setGuardado(true) })} />
         )}
       </main>
     </>
   )
 }
 
-function Contador({ norma, valor, cambiada, alCambiar }: {
+export function BarraCambios({ cuantos, guardando, alDeshacer, alGuardar }: {
+  cuantos: number
+  guardando: boolean
+  alDeshacer: () => void
+  alGuardar: () => void
+}) {
+  return (
+    <BarraAccion>
+      <Boton variante="secundario" onClick={alDeshacer}>Deshacer</Boton>
+      <Boton bloque className="flex-1" cargando={guardando} onClick={alGuardar}>
+        Guardar {cuantos === 1 ? '1 cambio' : `${cuantos} cambios`}
+      </Boton>
+    </BarraAccion>
+  )
+}
+
+export function Contador({ norma, valor, cambiada, alCambiar }: {
   norma: Norma
   valor: number
   cambiada: boolean
