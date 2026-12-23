@@ -75,9 +75,9 @@ export function Cuenta() {
         <div className="pt-2 pb-6 text-center text-[13px] text-tinta-500">
           <p>Versión {VERSION_APP}</p>
           <p>
-            Hecha por{' '}
+            Desarrollado por{' '}
             <a href="https://github.com/rbnicodev" target="_blank" rel="noopener noreferrer"
-              className="inline-block py-2 font-semibold text-azafran-700">
+              className="inline-block py-2 font-semibold text-tinta-800">
               rbnicodev
             </a>
           </p>
