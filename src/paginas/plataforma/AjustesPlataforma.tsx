@@ -126,7 +126,7 @@ function Control({ ajuste, valor, alCambiar }: { ajuste: Ajuste; valor: string; 
           <span className="block text-[13px] leading-snug text-tinta-500">{t.ayuda}</span>
         </span>
         <span aria-hidden className={`h-8 w-13 shrink-0 rounded-full p-1 transition-colors ${activo ? 'bg-oliva-600' : 'bg-tinta-300'}`}>
-          <span className={`block size-6 rounded-full bg-papel-50 shadow-sm transition-transform ${activo ? 'translate-x-5' : ''}`} />
+          <span className={`color-fijo block size-6 rounded-full bg-papel-50 shadow-sm transition-transform ${activo ? 'translate-x-5' : ''}`} />
         </span>
       </button>
     )

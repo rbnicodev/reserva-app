@@ -88,7 +88,7 @@ export function TarjetaNoticia({ noticia: n, compacta }: { noticia: Noticia; com
         <div className="relative">
           <Foto id={fotos[0]} className={`w-full ${compacta ? 'aspect-[2/1]' : 'aspect-[16/10]'}`} />
           {fotos.length > 1 && (
-            <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-tinta-900/70 px-2.5 py-1
+            <span className="absolute right-3 bottom-3 inline-flex items-center gap-1 color-fijo rounded-full bg-tinta-900/70 px-2.5 py-1
               text-[12px] font-semibold text-papel-50 backdrop-blur">
               <Images className="size-3.5" aria-hidden /> {fotos.length}
             </span>

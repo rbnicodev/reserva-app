@@ -49,7 +49,7 @@ export function Turno() {
                 aria-selected={pestana === p}
                 onClick={() => setPestana(p)}
                 className={`min-h-11 rounded-xl text-[14px] font-semibold transition-colors
-                  ${pestana === p ? 'bg-papel-50 text-tinta-900 shadow-tarjeta' : 'text-tinta-500'}`}
+                  ${pestana === p ? 'bg-elegido text-tinta-900 shadow-tarjeta' : 'text-tinta-500'}`}
               >
                 {texto}
               </button>
@@ -72,7 +72,7 @@ export function Turno() {
         <div
           role="status"
           className="fixed inset-x-5 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-sm
-            animate-entrar items-center gap-3 rounded-2xl bg-tinta-900 px-4 py-3.5 text-[15px] font-semibold text-papel-50 shadow-flotante"
+            color-fijo animate-entrar items-center gap-3 rounded-2xl bg-tinta-900 px-4 py-3.5 text-[15px] font-semibold text-papel-50 shadow-flotante"
         >
           <CheckCircle2 className="size-5 shrink-0 text-azafran-300" aria-hidden />
           {notificacion}

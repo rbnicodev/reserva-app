@@ -147,7 +147,7 @@ function Cuota() {
               <div className="grid grid-cols-2 gap-1 rounded-2xl bg-tinta-900/6 p-1" role="radiogroup" aria-label="Desde cuándo">
                 {([[false, `Desde ${mesEnTexto(proximo, false)}`], [true, `Ya en ${mesEnTexto(mes, false)}`]] as const).map(([ya, etiqueta]) => (
                   <button key={String(ya)} type="button" role="radio" aria-checked={desdeYa === ya} onClick={() => setDesdeYa(ya)}
-                    className={`h-11 rounded-xl text-[15px] font-semibold ${desdeYa === ya ? 'bg-papel-50 shadow-sm' : 'text-tinta-600'}`}>
+                    className={`h-11 rounded-xl text-[15px] font-semibold ${desdeYa === ya ? 'bg-elegido shadow-sm' : 'text-tinta-600'}`}>
                     {etiqueta}
                   </button>
                 ))}

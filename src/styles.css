@@ -33,6 +33,11 @@
   --color-oliva-50: #eef3e7;
   --color-oliva-600: #567335;
 
+  /* Días ocupados del calendario */
+  --color-ocupado: #161412;
+  /* Pestaña elegida: más clara que su carril en los dos modos */
+  --color-elegido: #fcfaf6;
+
   --font-display: "Fraunces Variable", Georgia, serif;
   --font-sans: "Manrope Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
 
@@ -53,6 +58,76 @@
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: none; }
   }
+}
+
+/*
+ * Modo oscuro (data-tema lo pone src/lib/tema.ts): las mismas variables con la escala al revés. «tinta» sigue siendo el
+ * texto y «papel» el fondo, así que las pantallas no necesitan clases aparte.
+ */
+:root {
+  color-scheme: light;
+}
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+
+  --color-tinta-950: #fffdf8;
+  --color-tinta-900: #f3ede1;
+  --color-tinta-800: #e4dccd;
+  --color-tinta-700: #d3cabb;
+  --color-tinta-600: #bdb3a4;
+  --color-tinta-500: #a59b8d;
+  --color-tinta-400: #877e72;
+  --color-tinta-300: #625a50;
+
+  --color-papel-50: #221f1b;
+  --color-papel-100: #141210;
+  --color-papel-200: #342f29;
+  --color-papel-300: #474038;
+
+  --color-azafran-200: #4a3812;
+  --color-azafran-300: #7a5a1a;
+  --color-azafran-600: #e8b445;
+  --color-azafran-700: #f0c766;
+
+  --color-alhena-50: #3f1e16;
+  --color-alhena-500: #c4523a;
+  --color-alhena-600: #f0957e;
+
+  --color-oliva-50: #283219;
+  --color-oliva-600: #abc783;
+
+  --color-ocupado: #5e5142;
+  --color-elegido: #474038;
+
+  --shadow-tarjeta: 0 1px 0 rgb(0 0 0 / 0.2), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+}
+/*
+ * Lo que tiene el mismo color en los dos modos: paneles oscuros con letra clara, botones amarillos y lo que va sobre
+ * fotos. Los reconoce por sus clases; `color-fijo` es para los que no encajan.
+ */
+:root[data-tema="oscuro"] :is(.color-fijo, .bg-tinta-900.text-papel-100, .bg-tinta-900.text-azafran-300, .bg-azafran-400, .bg-azafran-500) {
+  --color-tinta-950: #0d0c0b;
+  --color-tinta-900: #332b23;
+  --color-tinta-800: #40372d;
+  --color-tinta-700: #322e2a;
+  --color-tinta-600: #4a453f;
+  --color-tinta-500: #6e675e;
+  --color-tinta-400: #948b80;
+  --color-tinta-300: #bcb3a6;
+
+  --color-papel-50: #fcfaf6;
+  --color-papel-100: #f6f1e7;
+  --color-papel-200: #ece3d3;
+  --color-papel-300: #ddd0b9;
+
+  --color-azafran-200: #f8e2ab;
+  --color-azafran-300: #f2cd72;
+  --color-azafran-700: #8c5d0f;
+}
+
+/* Aro que separa una insignia de la tarjeta: del color de la tarjeta */
+:root[data-tema="oscuro"] .ring-papel-50 {
+  --tw-ring-color: #221f1b;
 }
 
 @layer base {

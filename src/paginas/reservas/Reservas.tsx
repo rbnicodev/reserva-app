@@ -66,7 +66,7 @@ export function Reservas() {
         <div
           role="status"
           className="fixed inset-x-5 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] z-50 mx-auto flex max-w-sm
-            animate-entrar items-center gap-3 rounded-2xl bg-tinta-900 px-4 py-3.5 text-[15px] font-semibold text-papel-50 shadow-flotante"
+            color-fijo animate-entrar items-center gap-3 rounded-2xl bg-tinta-900 px-4 py-3.5 text-[15px] font-semibold text-papel-50 shadow-flotante"
         >
           <CalendarCheck2 className="size-5 shrink-0 text-azafran-300" aria-hidden />
           {notificacion}
@@ -184,7 +184,7 @@ function CeldaDia({ dia, reserva, comun, miId, hoyDia, alElegir }: {
       onClick={() => alElegir(dia)}
       className={`relative grid aspect-square place-items-center rounded-2xl text-[16px] font-semibold transition-transform active:scale-90
         ${mia ? 'bg-azafran-400 text-tinta-900 shadow-[0_4px_10px_-4px_rgb(183_124_18/0.7)]' : ''}
-        ${ocupado ? 'bg-tinta-900 text-papel-100' : ''}
+        ${ocupado ? 'color-fijo bg-ocupado text-papel-100' : ''}
         ${comun ? 'bg-oliva-600 text-papel-50' : ''}
         ${!reserva && !comun && !pasado ? 'text-tinta-900 active:bg-tinta-900/5' : ''}
         ${pasado ? (reserva || comun ? 'opacity-55' : 'opacity-35') : ''}
@@ -205,7 +205,7 @@ function CeldaDia({ dia, reserva, comun, miId, hoyDia, alElegir }: {
 function Leyenda() {
   const elementos = [
     { clase: 'bg-azafran-400', texto: 'Tuyo' },
-    { clase: 'bg-tinta-900', texto: 'Ocupado' },
+    { clase: 'bg-ocupado', texto: 'Ocupado' },
     { clase: 'bg-oliva-600', texto: 'Común' },
     { clase: 'outline-2 outline-dashed outline-azafran-500', texto: 'Sin aprobar' },
     { clase: 'bg-papel-50 ring-1 ring-inset ring-tinta-900/20', texto: 'Libre' },
@@ -565,7 +565,7 @@ function SelectorModo({ modo, setModo }: { modo: 'reservar' | 'comun'; setModo: 
           aria-checked={modo === o.id}
           onClick={() => setModo(o.id)}
           className={`min-h-11 rounded-xl text-[15px] font-semibold transition-colors
-            ${modo === o.id ? 'bg-papel-50 text-tinta-900 shadow-tarjeta' : 'text-tinta-500'}`}
+            ${modo === o.id ? 'bg-elegido text-tinta-900 shadow-tarjeta' : 'text-tinta-500'}`}
         >
           {o.texto}
         </button>

@@ -172,7 +172,7 @@ function HojaApuntar({ producto: p, accionInicial, alCerrar, alTerminar }: {
         <div className="grid grid-cols-2 gap-1 rounded-2xl bg-tinta-900/6 p-1" role="radiogroup" aria-label="Qué apuntas">
           {([['consumir', 'He gastado'], ['reponer', 'He repuesto']] as const).map(([clave, texto]) => (
             <button key={clave} type="button" role="radio" aria-checked={accion === clave} onClick={() => setAccion(clave)}
-              className={`h-11 rounded-xl text-[15px] font-semibold ${accion === clave ? 'bg-papel-50 shadow-sm' : 'text-tinta-600'}`}>
+              className={`h-11 rounded-xl text-[15px] font-semibold ${accion === clave ? 'bg-elegido shadow-sm' : 'text-tinta-600'}`}>
               {texto}
             </button>
           ))}

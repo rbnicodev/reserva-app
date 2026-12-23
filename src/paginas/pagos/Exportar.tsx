@@ -117,7 +117,7 @@ export function Exportar() {
               return (
                 <button key={p.id} type="button" onClick={() => setPeriodo(p.id)} aria-pressed={activo}
                   className={`min-h-16 rounded-2xl px-3.5 py-2.5 text-left transition-colors ${activo
-                    ? 'bg-tinta-900 text-papel-50 shadow-tarjeta'
+                    ? 'color-fijo bg-tinta-900 text-papel-50 shadow-tarjeta'
                     : 'bg-papel-50 text-tinta-900 ring-1 ring-inset ring-tinta-900/10 active:bg-papel-200'}`}>
                   <span className="block text-[15px] font-semibold">{p.titulo}</span>
                   <span className={`block text-[12.5px] first-letter:uppercase ${activo ? 'text-azafran-300' : 'text-tinta-500'}`}>
