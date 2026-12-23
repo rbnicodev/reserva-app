@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import { useLocation, useParams } from 'react-router'
-import { ListChecks, Pencil, Power, UserRoundCheck, UserRoundPlus } from 'lucide-react'
+import { ListChecks, Mail, Pencil, Power, UserRoundPlus } from 'lucide-react'
 import { Cabecera } from '../../componentes/Cabecera'
 import { Hoja } from '../../componentes/Hoja'
 import { Aviso, Boton, Campo, FilaEnlace, Tarjeta } from '../../componentes/ui'
-import { Seccion } from '../pagos/comun'
-import { useActivarLocal, useLocal, useNombrarAdministrador, useResumen, type UsoLocal } from './api'
+import { Etiqueta, Seccion } from '../pagos/comun'
+import { useActivarLocal, useLocal, useAdministradores, useNombrarAdministrador, useResumen } from './api'
 import { plural, SinDatos, tamano } from './comun'
 
 export function FichaLocal() {
@@ -42,7 +42,7 @@ export function FichaLocal() {
           </div>
         )}
 
-        {local.activo && uso && <Administrador id={id} estado={uso.administrador} />}
+        <Administrador id={id} activo={!!local.activo} />
 
         <Tarjeta className="divide-y divide-tinta-900/6 overflow-hidden">
           <FilaEnlace a={`/plataforma/locales/${id}/editar`} icono={<Pencil className="size-5" aria-hidden />} titulo="Datos del local"
@@ -73,23 +73,44 @@ export function FichaLocal() {
   )
 }
 
-/** El god solo nombra administrador mientras no haya ninguno con acceso; después, los nombra el propio local. */
-function Administrador({ id, estado }: { id: number; estado: UsoLocal['administrador'] }) {
+/**
+ * Quién administra el local, para poder contactar: solo nombre y email. El god solo nombra administrador mientras no
+ * haya ninguno con acceso; después, los nombra el propio local.
+ */
+function Administrador({ id, activo }: { id: number; activo: boolean }) {
   const [abierta, setAbierta] = useState(false)
   const [nombre, setNombre] = useState('')
   const [email, setEmail] = useState('')
   const [enviadoA, setEnviadoA] = useState<string>()
   const nombrar = useNombrarAdministrador(id)
+  const { data, error } = useAdministradores(id)
 
-  if (estado === 'ACTIVO') {
-    return (
-      <Seccion titulo="Administrador">
-        <Tarjeta className="flex items-center gap-3.5 p-4">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-oliva-50 text-oliva-600">
-            <UserRoundCheck className="size-5" aria-hidden />
+  if (error) return <Seccion titulo="Administrador"><Aviso>{error.message}</Aviso></Seccion>
+  if (!data) return null
+  const { estado } = data
+  const personas = data.administradores ?? []
+  const lista = personas.length > 0 && (
+    <Tarjeta className="divide-y divide-tinta-900/6 overflow-hidden">
+      {personas.map((p) => (
+        <a key={p.email} href={`mailto:${p.email}`} className="flex min-h-16 items-center gap-3.5 px-4 py-3 active:bg-tinta-900/4">
+          <span className={`grid size-10 shrink-0 place-items-center rounded-xl ${p.conAcceso ? 'bg-oliva-50 text-oliva-600' : 'bg-azafran-200 text-azafran-700'}`}>
+            <Mail className="size-5" aria-hidden />
           </span>
-          <p className="text-[14px] leading-snug text-tinta-600">Ya tiene administrador con acceso. Los demás los nombra el propio local.</p>
-        </Tarjeta>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-semibold">{p.nombre ?? 'Sin nombre'}</span>
+            <span className="block truncate text-[13px] text-tinta-500">{p.email}</span>
+          </span>
+          {!p.conAcceso && <Etiqueta tono="bg-azafran-200 text-azafran-700">Invitado</Etiqueta>}
+        </a>
+      ))}
+    </Tarjeta>
+  )
+
+  if (estado === 'ACTIVO' || !activo) {
+    return lista && (
+      <Seccion titulo={personas.length > 1 ? 'Administradores' : 'Administrador'}>
+        {lista}
+        {activo && <p className="px-1 pt-2 text-[13px] text-tinta-500">Los demás los nombra el propio local.</p>}
       </Seccion>
     )
   }
@@ -103,11 +124,12 @@ function Administrador({ id, estado }: { id: number; estado: UsoLocal['administr
 
   return (
     <Seccion titulo="Administrador">
+      {lista && <div className="mb-3">{lista}</div>}
       <Tarjeta className="space-y-4 p-5">
         {enviadoA && <Aviso tipo="exito">Invitación enviada a {enviadoA}.</Aviso>}
         <p className="text-[14px] leading-snug text-tinta-600">
           {pendiente
-            ? 'Hay una persona invitada que todavía no ha entrado. Puedes repetirle el email o invitar a otra: la invitación anterior dejará de valer.'
+            ? 'Todavía no ha entrado. Puedes repetirle el email o invitar a otra persona: la invitación anterior dejará de valer.'
             : 'Nadie administra este local. Invita a alguien: recibirá un email para poner su contraseña y dar de alta a los demás.'}
         </p>
         <Boton bloque variante={pendiente ? 'secundario' : 'primario'} icono={<UserRoundPlus className="size-5" aria-hidden />}

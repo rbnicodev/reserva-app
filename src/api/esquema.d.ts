@@ -3162,6 +3162,11 @@ export interface components {
             disponible?: boolean;
             clavePublica?: string;
         };
+        Contacto: {
+            nombre?: string;
+            email?: string;
+            conAcceso?: boolean;
+        };
         CopiarMenuRequest: {
             /** Format: int32 */
             turnoOrigenId: number;
@@ -3327,6 +3332,7 @@ export interface components {
         EstadoAdministrador: "SIN_ADMINISTRADOR" | "PENDIENTE" | "ACTIVO";
         EstadoAdministradorDto: {
             estado?: components["schemas"]["EstadoAdministrador"];
+            administradores?: components["schemas"]["Contacto"][];
         };
         ExencionRequest: {
             exento: boolean;
