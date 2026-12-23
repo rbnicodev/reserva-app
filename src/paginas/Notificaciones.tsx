@@ -11,7 +11,9 @@ import { activar, desactivar, probar, sincronizar, soporte, type PreferenciaPush
 export const DISPOSITIVO = ['notificaciones', 'dispositivo'] as const
 
 const TEXTOS: Record<TipoPush, { titulo: string; ayuda: string }> = {
-  RESERVAS: { titulo: 'Mis reservas', ayuda: 'Cuando se aprueba, se rechaza o te cancelan una reserva del local.' },
+  RESERVAS: { titulo: 'Mis reservas', ayuda: 'Cuando se aprueba, se rechaza o te cancelan un día, y el recordatorio de limpieza.' },
+  MESAS: { titulo: 'Mesas', ayuda: 'Cuando se acaba el plazo para apuntarte y si cambia un turno en el que tienes mesa.' },
+  PAGOS: { titulo: 'Mis pagos', ayuda: 'Cuando se aprueba o se rechaza un gasto tuyo, y lo que debes cada mes.' },
   TABLON: { titulo: 'Tablón', ayuda: 'Cuando se publica algo nuevo.' },
   RESERVAS_POR_APROBAR: { titulo: 'Reservas por aprobar', ayuda: 'Cuando un socio pide un día.' },
   PAGOS_POR_REVISAR: {
@@ -85,7 +87,7 @@ function Dispositivo({ clave }: { clave: string }) {
       <>
         {error}
         <Explicacion titulo="Entérate al momento" icono={<BellRing className="size-6" aria-hidden />}>
-          Te avisamos en este dispositivo de tus reservas y del tablón, aunque tengas la app cerrada. Los emails te
+          Te avisamos en este dispositivo de tus reservas, las mesas, tus pagos y el tablón, aunque tengas la app cerrada. Los emails te
           seguirán llegando igual.
         </Explicacion>
         <Boton bloque cargando={encender.isPending} icono={<BellRing className="size-5" aria-hidden />} onClick={() => encender.mutate()}>
