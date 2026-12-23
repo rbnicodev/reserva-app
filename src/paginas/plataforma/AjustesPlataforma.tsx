@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Cabecera } from '../../componentes/Cabecera'
-import { Aviso, Campo, Tarjeta } from '../../componentes/ui'
+import { Aviso, Campo, Interruptor, Tarjeta } from '../../componentes/ui'
 import { BarraCambios, Contador } from '../ajustes/Normas'
 import { Seccion } from '../pagos/comun'
 import { useAjustes, useGuardarAjustes, type Ajuste } from './api'
@@ -39,7 +39,7 @@ const TEXTOS: Record<string, Texto> = {
     valores: PLAZOS_MIN, mostrar: minutos,
   },
   'aljawas.avisos.activos': {
-    titulo: 'Avisos automáticos', ayuda: 'Emails de deudas y de limpieza en todos los locales. Los que tocaran con esto apagado pueden no enviarse después.',
+    titulo: 'Avisos automáticos', ayuda: 'Emails de deudas y de limpieza, y notificaciones de pagos que tocan, en todos los locales. Los que tocaran con esto apagado pueden no enviarse después.',
   },
   'aljawas.avisos.hora': {
     titulo: 'Hora de envío', ayuda: 'En hora peninsular.', valores: Array.from({ length: 24 }, (_, i) => i),
@@ -106,19 +106,7 @@ function Control({ ajuste, valor, alCambiar }: { ajuste: Ajuste; valor: string; 
   const t: Texto = TEXTOS[ajuste.clave!] ?? { titulo: ajuste.descripcion ?? ajuste.clave!, ayuda: '' }
   const tipo = ajuste.tipo?.toLowerCase()
   if (tipo === 'boolean') {
-    const activo = valor === 'true'
-    return (
-      <button type="button" role="switch" aria-checked={activo} onClick={() => alCambiar(String(!activo))}
-        className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-tinta-900/4">
-        <span className="min-w-0 flex-1">
-          <span className="block font-semibold">{t.titulo}</span>
-          <span className="block text-[13px] leading-snug text-tinta-500">{t.ayuda}</span>
-        </span>
-        <span aria-hidden className={`h-8 w-13 shrink-0 rounded-full p-1 transition-colors ${activo ? 'bg-oliva-600' : 'bg-tinta-300'}`}>
-          <span className={`color-fijo block size-6 rounded-full bg-papel-50 shadow-sm transition-transform ${activo ? 'translate-x-5' : ''}`} />
-        </span>
-      </button>
-    )
+    return <Interruptor titulo={t.titulo} ayuda={t.ayuda} activo={valor === 'true'} alCambiar={(v) => alCambiar(String(v))} />
   }
   if (tipo !== 'integer' || !t.valores) {
     return (

@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, pedir, type Esquemas } from '../api/cliente'
+import { desactivar, sincronizar } from '../lib/push'
 import { olvidarTema } from '../lib/tema'
 import { borrarTokens, dispositivoId, escucharTokens, guardarTokens, leerTokens } from './sesion'
 
@@ -65,6 +66,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   )
 
   const salir = useCallback(async () => {
+    // Si no, este dispositivo seguiría recibiendo las del usuario que se va
+    await desactivar().catch(() => undefined)
     try {
       await api.POST('/api/auth/logout')
     } catch {
@@ -74,6 +77,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const yo = consultaYo.data
+  const socio = yo && !yo.es_god ? yo.usuario_id : undefined
+  useEffect(() => {
+    // El navegador puede cambiar la suscripción por su cuenta, y puede haber entrado otro socio en este móvil
+    if (socio) sincronizar().catch(() => undefined)
+  }, [socio])
   const valor = useMemo<ContextoAuth>(() => {
     const permisos = new Set(yo?.permissions ?? [])
     return {

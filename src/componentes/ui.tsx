@@ -117,6 +117,24 @@ export function FilaEnlace({ a, icono, titulo, detalle }: { a: string; icono?: R
   )
 }
 
+/** Fila con un interruptor de encendido. */
+export function Interruptor({ titulo, ayuda, activo, disabled, alCambiar }: {
+  titulo: string; ayuda?: string; activo: boolean; disabled?: boolean; alCambiar: (activo: boolean) => void
+}) {
+  return (
+    <button type="button" role="switch" aria-checked={activo} disabled={disabled} onClick={() => alCambiar(!activo)}
+      className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-tinta-900/4">
+      <span className="min-w-0 flex-1">
+        <span className="block font-semibold">{titulo}</span>
+        {ayuda && <span className="block text-[13px] leading-snug text-tinta-500">{ayuda}</span>}
+      </span>
+      <span aria-hidden className={`h-8 w-13 shrink-0 rounded-full p-1 transition-colors ${activo ? 'bg-oliva-600' : 'bg-tinta-300'}`}>
+        <span className={`color-fijo block size-6 rounded-full bg-papel-50 shadow-sm transition-transform ${activo ? 'translate-x-5' : ''}`} />
+      </span>
+    </button>
+  )
+}
+
 export function Cargando({ texto = 'Cargando…' }: { texto?: string }) {
   return (
     <div role="status" className="grid place-items-center gap-3 py-16 text-tinta-500">
