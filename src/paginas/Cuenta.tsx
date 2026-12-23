@@ -72,7 +72,16 @@ export function Cuenta() {
         </Boton>
 
         {/* Para que un socio pueda decir cuál ve si se le quedó abierta una antigua */}
-        <p className="pt-2 pb-6 text-center text-[13px] text-tinta-500">Versión {VERSION_APP}</p>
+        <div className="pt-2 pb-6 text-center text-[13px] text-tinta-500">
+          <p>Versión {VERSION_APP}</p>
+          <p>
+            Desarrollado por{' '}
+            <a href="https://github.com/rbnicodev" target="_blank" rel="noopener noreferrer"
+              className="inline-block py-2 font-semibold text-tinta-800">
+              rbnicodev
+            </a>
+          </p>
+        </div>
       </main>
     </>
   )
