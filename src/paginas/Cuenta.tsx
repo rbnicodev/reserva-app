@@ -1,14 +1,16 @@
 import { useState, type FormEvent } from 'react'
-import { IdCard, KeyRound, LogOut } from 'lucide-react'
+import { Bell, IdCard, KeyRound, LogOut } from 'lucide-react'
 import { useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
 import { api, ErrorApi, pedir } from '../api/cliente'
 import { Aviso, Boton, Campo, FilaEnlace, Tarjeta } from '../componentes/ui'
 import { Cabecera } from '../componentes/Cabecera'
 import { VERSION_APP } from '../lib/version'
+import { useConfiguracionPush } from './Notificaciones'
 
 export function Cuenta() {
   const { yo, salir } = useAuth()
+  const notificaciones = useConfiguracionPush().data?.disponible
   const [saliendo, setSaliendo] = useState(false)
   const datosGuardados = (useLocation().state as { datosGuardados?: boolean } | null)?.datosGuardados
   const iniciales = (yo?.nombre ?? yo?.email ?? '?')
@@ -35,9 +37,13 @@ export function Cuenta() {
         {datosGuardados && <Aviso tipo="exito">Datos guardados.</Aviso>}
 
         {!yo?.es_god && (
-          <Tarjeta className="overflow-hidden">
+          <Tarjeta className="divide-y divide-tinta-900/6 overflow-hidden">
             <FilaEnlace a="/cuenta/datos" icono={<IdCard className="size-5" aria-hidden />} titulo="Mis datos"
               detalle="Nombre, teléfono, DNI, dirección" />
+            {notificaciones && (
+              <FilaEnlace a="/cuenta/notificaciones" icono={<Bell className="size-5" aria-hidden />} titulo="Notificaciones"
+                detalle="Avisos en este dispositivo" />
+            )}
           </Tarjeta>
         )}
 
