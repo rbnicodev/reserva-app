@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Bell, IdCard, KeyRound, LogOut } from 'lucide-react'
 import { useLocation } from 'react-router'
 import { useAuth } from '../auth/AuthProvider'
+import { P } from '../auth/permisos'
 import { api, ErrorApi, pedir } from '../api/cliente'
 import { Aviso, Boton, Campo, FilaEnlace, Tarjeta } from '../componentes/ui'
 import { Cabecera } from '../componentes/Cabecera'
@@ -9,7 +10,7 @@ import { VERSION_APP } from '../lib/version'
 import { useConfiguracionPush } from './Notificaciones'
 
 export function Cuenta() {
-  const { yo, salir } = useAuth()
+  const { yo, salir, tiene } = useAuth()
   const notificaciones = useConfiguracionPush().data?.disponible
   const [saliendo, setSaliendo] = useState(false)
   const datosGuardados = (useLocation().state as { datosGuardados?: boolean } | null)?.datosGuardados
@@ -45,6 +46,13 @@ export function Cuenta() {
                 detalle="Avisos en este dispositivo" />
             )}
           </Tarjeta>
+        )}
+
+        {/* Única excepción a que el administrador de la plataforma no vea datos de socios */}
+        {!yo?.es_god && tiene(P.ADMIN_PERFILES) && (
+          <p className="px-1 text-[13px] leading-snug text-tinta-500">
+            Como administras el local, la persona responsable de la app puede ver tu nombre y tu email para contactar contigo.
+          </p>
         )}
 
         <CambiarContrasena />
