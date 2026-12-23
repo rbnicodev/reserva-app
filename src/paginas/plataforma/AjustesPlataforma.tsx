@@ -39,7 +39,7 @@ const TEXTOS: Record<string, Texto> = {
     valores: PLAZOS_MIN, mostrar: minutos,
   },
   'aljawas.avisos.activos': {
-    titulo: 'Avisos automáticos', ayuda: 'Emails de deudas y de limpieza, y notificaciones de pagos que tocan, en todos los locales. Los que tocaran con esto apagado pueden no enviarse después.',
+    titulo: 'Avisos automáticos', ayuda: 'Avisos de deudas, limpieza, pagos que tocan y plazos de mesas, en todos los locales. Los que tocaran con esto apagado pueden no enviarse después.',
   },
   'aljawas.avisos.hora': {
     titulo: 'Hora de envío', ayuda: 'En hora peninsular.', valores: Array.from({ length: 24 }, (_, i) => i),

@@ -3898,7 +3898,7 @@ export interface components {
             gastosPendientes?: number;
         };
         /** @enum {string} */
-        TipoNotificacion: "RESERVAS" | "TABLON" | "RESERVAS_POR_APROBAR" | "PAGOS_POR_REVISAR";
+        TipoNotificacion: "RESERVAS" | "MESAS" | "PAGOS" | "TABLON" | "RESERVAS_POR_APROBAR" | "PAGOS_POR_REVISAR";
         TurnoMesaRequest: {
             nombre: string;
             fecha: components["schemas"]["LocalDate"];
