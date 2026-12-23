@@ -1288,6 +1288,34 @@ export interface paths {
         };
         /** Aviso General */
         get: operations["avisoGeneral"];
+        /**
+         * Publicar Mensaje General
+         * @description **Seguridad:** solo usuario god.
+         */
+        put: operations["publicarMensajeGeneral"];
+        post?: never;
+        /**
+         * Quitar Mensaje General
+         * @description **Seguridad:** solo usuario god.
+         */
+        delete: operations["quitarMensajeGeneral"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plataforma/aviso/programacion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Mensaje General
+         * @description **Seguridad:** solo usuario god.
+         */
+        get: operations["mensajeGeneral"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2761,6 +2789,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseMensajeGeneralDto: {
+            success: boolean;
+            data?: components["schemas"]["MensajeGeneralDto"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseMenuMesaResponse: {
             success: boolean;
             data?: components["schemas"]["MenuMesaResponse"];
@@ -3180,6 +3215,8 @@ export interface components {
             ninosAforo?: number;
         };
         /** @enum {string} */
+        Estado: "SIN_MENSAJE" | "PROGRAMADO" | "VISIBLE" | "CADUCADO";
+        /** @enum {string} */
         EstadoAdministrador: "SIN_ADMINISTRADOR" | "PENDIENTE" | "ACTIVO";
         EstadoAdministradorDto: {
             estado?: components["schemas"]["EstadoAdministrador"];
@@ -3334,6 +3371,14 @@ export interface components {
             local_nombre?: string;
             es_god?: boolean;
             permissions?: string[];
+        };
+        MensajeGeneralDto: {
+            texto?: string;
+            desde?: components["schemas"]["LocalDateTime"];
+            /** Format: int32 */
+            horas?: number;
+            hasta?: components["schemas"]["LocalDateTime"];
+            estado?: components["schemas"]["Estado"];
         };
         MenuMesaResponse: {
             /** Format: int32 */
@@ -3618,6 +3663,12 @@ export interface components {
             localId?: number;
             nombre?: string;
             fechaInicio?: components["schemas"]["LocalDate"];
+        };
+        PublicarMensajeDto: {
+            texto?: string;
+            desde?: components["schemas"]["LocalDateTime"];
+            /** Format: int32 */
+            horas?: number;
         };
         RecuentoRequest: {
             /** Format: int32 */
@@ -8398,6 +8449,158 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseAvisoGeneralDto"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    publicarMensajeGeneral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PublicarMensajeDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseMensajeGeneralDto"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    quitarMensajeGeneral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    mensajeGeneral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseMensajeGeneralDto"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
                 };
             };
             /** @description Error. El campo error trae el código estable (ver docs/API.md) */
