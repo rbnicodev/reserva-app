@@ -8,6 +8,14 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.json" />
+    <script>
+      // Antes de pintar, para que no haya destello. Misma regla que src/lib/tema.ts
+      try {
+        var t = localStorage.getItem('aljawas.tema')
+        if (t !== 'claro' && t !== 'oscuro') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'oscuro' : 'claro'
+        document.documentElement.dataset.tema = t
+      } catch (e) {}
+    </script>
     <title>Aljawas</title>
   </head>
   <body>

@@ -166,7 +166,7 @@ export function SubirJustificante({ adjuntoId, alCambiar }: { adjuntoId?: number
             type="button"
             onClick={() => alCambiar(undefined)}
             aria-label="Quitar el justificante"
-            className="absolute top-2 right-2 grid size-9 place-items-center rounded-full bg-tinta-900/70 text-papel-50 backdrop-blur"
+            className="absolute top-2 right-2 grid size-9 place-items-center color-fijo rounded-full bg-tinta-900/70 text-papel-50 backdrop-blur"
           >
             <X className="size-4" aria-hidden />
           </button>

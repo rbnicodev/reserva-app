@@ -60,5 +60,8 @@ tag `vX.Y.Z` → merge a develop. Conventional Commits en español; los de un as
   aparte. Usa estos antes de crear otros.
 - Colores del tema (en `styles.css`): `tinta` (texto, oscuro), `papel` (fondos claros), `azafran` (acento),
   `alhena` (errores, peligro), `oliva` (días comunes).
+- Modo claro y oscuro: sigue al sistema y se cambia con el botón de Inicio (`src/lib/tema.ts`, solo en el dispositivo y
+  hasta cerrar sesión). En oscuro las variables se dan la vuelta (`styles.css`): usa siempre los colores del tema, nunca
+  `dark:` ni colores sueltos, y `color-fijo` en lo que deba verse igual en los dos. Se revisa cada pantalla en ambos.
 - Cada sección en `src/paginas/<seccion>/` con su `api.ts` (hooks de TanStack Query) y sus pantallas.
 - Los nombres de quien reserva son públicos a propósito: no se ocultan.

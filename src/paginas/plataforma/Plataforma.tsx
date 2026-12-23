@@ -1,5 +1,6 @@
 import { History, ListChecks, Mail } from 'lucide-react'
 import { Aviso, Boton, FilaEnlace, Tarjeta } from '../../componentes/ui'
+import { BotonTema } from '../../componentes/BotonTema'
 import { Logo, Patron } from '../../componentes/marca'
 import { haceCuanto } from '../../lib/fechas'
 import { useAuth } from '../../auth/AuthProvider'
@@ -21,7 +22,10 @@ export function Plataforma() {
       <header className="relative isolate overflow-hidden rounded-b-[2rem] bg-tinta-900 px-5 pt-[calc(env(safe-area-inset-top)+1rem)] pb-7 text-papel-100">
         <Patron className="text-azafran-300 opacity-[0.08]" />
         <div className="mx-auto flex max-w-lg items-center justify-between">
-          <Logo className="w-20 text-papel-100" />
+          <div className="flex items-center gap-2">
+            <BotonTema />
+            <Logo className="w-20 text-papel-100" />
+          </div>
           <span className="rounded-full bg-papel-100/10 px-3 py-1 text-[12px] font-semibold text-azafran-200 ring-1 ring-papel-100/15">
             Administración
           </span>

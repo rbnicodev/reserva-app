@@ -8,8 +8,8 @@ import { Logo, Patron } from '../../componentes/marca'
  */
 export function PortadaAcceso({ lema, children }: { lema?: string; children: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-tinta-900">
-      <header className="relative isolate flex min-h-[34dvh] flex-1 flex-col items-center justify-center overflow-hidden px-6 pt-seguro text-papel-100">
+    <div className="flex min-h-dvh flex-col">
+      <header className="relative isolate flex min-h-[34dvh] flex-1 flex-col items-center justify-center overflow-hidden bg-tinta-900 px-6 pt-seguro text-papel-100">
         <Patron className="text-azafran-300 opacity-[0.09]" />
         <div
           aria-hidden

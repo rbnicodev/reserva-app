@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { api, pedir, type Esquemas } from '../api/cliente'
+import { olvidarTema } from '../lib/tema'
 import { borrarTokens, dispositivoId, escucharTokens, guardarTokens, leerTokens } from './sesion'
 
 export type Yo = Esquemas['MeResponse']
@@ -29,7 +30,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () =>
       escucharTokens((tokens) => {
         setConSesion(tokens !== null)
-        if (!tokens) queryClient.clear()
+        if (!tokens) {
+          queryClient.clear()
+          olvidarTema()
+        }
       }),
     [queryClient],
   )

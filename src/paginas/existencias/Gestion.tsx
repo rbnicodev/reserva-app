@@ -31,7 +31,7 @@ export function GestionExistencias() {
         <div className="grid grid-cols-3 gap-1 rounded-2xl bg-tinta-900/6 p-1" role="tablist">
           {([['productos', 'Productos'], ['pendientes', 'Sin reponer'], ['historial', 'Historial']] as const).map(([clave, texto]) => (
             <button key={clave} type="button" role="tab" aria-selected={pestana === clave} onClick={() => setPestana(clave)}
-              className={`h-11 rounded-xl text-[14px] font-semibold ${pestana === clave ? 'bg-papel-50 shadow-sm' : 'text-tinta-600'}`}>
+              className={`h-11 rounded-xl text-[14px] font-semibold ${pestana === clave ? 'bg-elegido shadow-sm' : 'text-tinta-600'}`}>
               {texto}
             </button>
           ))}
@@ -108,7 +108,7 @@ function HojaProducto({ producto: p, grupos, alCerrar }: { producto: Producto; g
           {([['compra', 'Compra'], ['recuento', 'Recuento'], ['editar', 'Editar'], ['historial', 'Historial']] as const).map(([clave, texto]) => (
             <button key={clave} type="button" role="tab" aria-selected={modo === clave} onClick={() => setModo(clave)}
               disabled={!p.activo && (clave === 'compra' || clave === 'recuento')}
-              className={`h-10 rounded-xl text-[13px] font-semibold disabled:opacity-30 ${modo === clave ? 'bg-papel-50 shadow-sm' : 'text-tinta-600'}`}>
+              className={`h-10 rounded-xl text-[13px] font-semibold disabled:opacity-30 ${modo === clave ? 'bg-elegido shadow-sm' : 'text-tinta-600'}`}>
               {texto}
             </button>
           ))}

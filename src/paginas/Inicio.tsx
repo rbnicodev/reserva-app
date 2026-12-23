@@ -2,6 +2,7 @@ import { PorAprobar } from './reservas/PorAprobar'
 import { Link } from 'react-router'
 import { ArrowUpRight } from 'lucide-react'
 import { useAuth } from '../auth/AuthProvider'
+import { BotonTema } from '../componentes/BotonTema'
 import { Logo, Patron } from '../componentes/marca'
 import { MODULOS, type Modulo } from '../app/modulos'
 import { P } from '../auth/permisos'
@@ -30,7 +31,10 @@ export function Inicio() {
         <Patron className="text-azafran-300 opacity-[0.08]" />
         <div aria-hidden className="absolute -top-20 -right-16 -z-10 size-64 rounded-full bg-azafran-500/20 blur-3xl" />
         <div className="mx-auto flex max-w-lg items-center justify-between">
-          <Logo className="w-20 text-papel-100" />
+          <div className="flex items-center gap-2">
+            <BotonTema />
+            <Logo className="w-20 text-papel-100" />
+          </div>
           {yo?.local_nombre && (
             <span className="rounded-full bg-papel-100/10 px-3 py-1 text-[12px] font-semibold text-azafran-200 ring-1 ring-papel-100/15">
               {yo.local_nombre}
