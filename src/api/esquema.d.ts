@@ -72,7 +72,7 @@ export interface paths {
         put?: never;
         /**
          * Logout
-         * @description **Seguridad:** requiere alguno de estos permisos: `auth.logout` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `auth.logout` (el usuario god también pasa).
          */
         post: operations["logout"];
         delete?: never;
@@ -300,7 +300,7 @@ export interface paths {
         };
         /**
          * Movimientos
-         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar`.
          */
         get: operations["inventarioMovimientos"];
         put?: never;
@@ -322,7 +322,7 @@ export interface paths {
         put?: never;
         /**
          * Anular
-         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar`.
          */
         post: operations["inventarioAnular"];
         delete?: never;
@@ -340,7 +340,7 @@ export interface paths {
         };
         /**
          * Pendientes
-         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar`.
          */
         get: operations["inventarioPendientes"];
         put?: never;
@@ -360,13 +360,13 @@ export interface paths {
         };
         /**
          * Productos
-         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar`.
          */
         get: operations["productos"];
         put?: never;
         /**
          * Crear
-         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar`.
          */
         post: operations["inventarioCrear"];
         delete?: never;
@@ -385,13 +385,13 @@ export interface paths {
         get?: never;
         /**
          * Actualizar
-         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar`.
          */
         put: operations["inventarioActualizar"];
         post?: never;
         /**
          * Borrar
-         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar`.
          */
         delete: operations["borrar"];
         options?: never;
@@ -410,7 +410,7 @@ export interface paths {
         put?: never;
         /**
          * Comprar
-         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar`.
          */
         post: operations["comprar"];
         delete?: never;
@@ -430,7 +430,7 @@ export interface paths {
         put?: never;
         /**
          * Consumir
-         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar`.
          */
         post: operations["consumir"];
         delete?: never;
@@ -450,7 +450,7 @@ export interface paths {
         put?: never;
         /**
          * Recontar
-         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.gestionar`.
          */
         post: operations["recontar"];
         delete?: never;
@@ -470,7 +470,7 @@ export interface paths {
         put?: never;
         /**
          * Reponer
-         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `inventario.usar`, `inventario.gestionar`.
          */
         post: operations["reponer"];
         delete?: never;
@@ -512,12 +512,12 @@ export interface paths {
         };
         /**
          * Mi Local
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros`.
          */
         get: operations["miLocal"];
         /**
          * Actualizar Mi Local
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros`.
          */
         put: operations["actualizarMiLocal"];
         post?: never;
@@ -555,6 +555,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/locales/{id}/administrador": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Estado Administrador
+         * @description **Seguridad:** solo usuario god.
+         */
+        get: operations["estadoAdministrador"];
+        /**
+         * Nombrar Administrador
+         * @description **Seguridad:** solo usuario god.
+         */
+        put: operations["nombrarAdministrador"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/locales/{id}/reactivar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reactivar Local
+         * @description **Seguridad:** solo usuario god.
+         */
+        post: operations["reactivarLocal"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/mesas/parametros": {
         parameters: {
             query?: never;
@@ -564,12 +608,12 @@ export interface paths {
         };
         /**
          * Obtener Parametros
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar`.
          */
         get: operations["obtenerParametros"];
         /**
          * Actualizar Parametros
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros`.
          */
         put: operations["actualizarParametros"];
         post?: never;
@@ -588,13 +632,13 @@ export interface paths {
         };
         /**
          * Listar Plantillas
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar`.
          */
         get: operations["listarPlantillas"];
         put?: never;
         /**
          * Crear Plantilla
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar`.
          */
         post: operations["crearPlantilla"];
         delete?: never;
@@ -613,13 +657,13 @@ export interface paths {
         get?: never;
         /**
          * Actualizar Plantilla
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar`.
          */
         put: operations["actualizarPlantilla"];
         post?: never;
         /**
          * Desactivar Plantilla
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar`.
          */
         delete: operations["desactivarPlantilla"];
         options?: never;
@@ -637,13 +681,13 @@ export interface paths {
         get?: never;
         /**
          * Actualizar Plato
-         * @description **Seguridad:** requiere alguno de estos permisos: `menus.editar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `menus.editar`.
          */
         put: operations["actualizarPlato"];
         post?: never;
         /**
          * Eliminar Plato
-         * @description **Seguridad:** requiere alguno de estos permisos: `menus.eliminar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `menus.eliminar`.
          */
         delete: operations["eliminarPlato"];
         options?: never;
@@ -660,13 +704,13 @@ export interface paths {
         };
         /**
          * Listar Programas
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar`.
          */
         get: operations["listarProgramas"];
         put?: never;
         /**
          * Crear Programa
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar`.
          */
         post: operations["crearPrograma"];
         delete?: never;
@@ -685,13 +729,13 @@ export interface paths {
         get?: never;
         /**
          * Actualizar Programa
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar`.
          */
         put: operations["actualizarPrograma"];
         post?: never;
         /**
          * Eliminar Programa
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar`.
          */
         delete: operations["eliminarPrograma"];
         options?: never;
@@ -708,13 +752,13 @@ export interface paths {
         };
         /**
          * Turnos De Programa
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar`.
          */
         get: operations["turnosDePrograma"];
         put?: never;
         /**
          * Crear Turno
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar`.
          */
         post: operations["crearTurno"];
         delete?: never;
@@ -732,7 +776,7 @@ export interface paths {
         };
         /**
          * Mis Reservas
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.reservar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.reservar`.
          */
         get: operations["misReservas"];
         put?: never;
@@ -753,13 +797,13 @@ export interface paths {
         get?: never;
         /**
          * Actualizar Reserva
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.reservar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.reservar`.
          */
         put: operations["mesasActualizarReserva"];
         post?: never;
         /**
          * Eliminar Reserva
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.reservar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.reservar`.
          */
         delete: operations["eliminarReserva"];
         options?: never;
@@ -776,7 +820,7 @@ export interface paths {
         };
         /**
          * Proximos
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar`.
          */
         get: operations["proximos"];
         put?: never;
@@ -797,13 +841,13 @@ export interface paths {
         get?: never;
         /**
          * Actualizar Turno
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar`.
          */
         put: operations["actualizarTurno"];
         post?: never;
         /**
          * Eliminar Turno
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar`.
          */
         delete: operations["eliminarTurno"];
         options?: never;
@@ -820,7 +864,7 @@ export interface paths {
         };
         /**
          * Disponibilidad
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar`.
          */
         get: operations["disponibilidad"];
         put?: never;
@@ -841,7 +885,7 @@ export interface paths {
         get?: never;
         /**
          * Actualizar Limite Edicion
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar`.
          */
         put: operations["actualizarLimiteEdicion"];
         post?: never;
@@ -860,7 +904,7 @@ export interface paths {
         };
         /**
          * Menu De Turno
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.listar`.
          */
         get: operations["menuDeTurno"];
         put?: never;
@@ -882,7 +926,7 @@ export interface paths {
         put?: never;
         /**
          * Copiar Menu
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar`.
          */
         post: operations["copiarMenu"];
         delete?: never;
@@ -902,7 +946,7 @@ export interface paths {
         put?: never;
         /**
          * Crear Plato
-         * @description **Seguridad:** requiere alguno de estos permisos: `menus.crear` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `menus.crear`.
          */
         post: operations["crearPlato"];
         delete?: never;
@@ -921,7 +965,7 @@ export interface paths {
         get?: never;
         /**
          * Actualizar Precios
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar`.
          */
         put: operations["actualizarPrecios"];
         post?: never;
@@ -940,13 +984,13 @@ export interface paths {
         };
         /**
          * Reservas De Turno
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.gestionar`.
          */
         get: operations["reservasDeTurno"];
         put?: never;
         /**
          * Reservar
-         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.reservar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `mesas.reservar`.
          */
         post: operations["reservar"];
         delete?: never;
@@ -964,13 +1008,13 @@ export interface paths {
         };
         /**
          * Listar Noticias
-         * @description **Seguridad:** requiere alguno de estos permisos: `news.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `news.listar`.
          */
         get: operations["listarNoticias"];
         put?: never;
         /**
          * Crear Noticia
-         * @description **Seguridad:** requiere alguno de estos permisos: `news.crear` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `news.crear`.
          */
         post: operations["crearNoticia"];
         delete?: never;
@@ -988,7 +1032,7 @@ export interface paths {
         };
         /**
          * Borradores
-         * @description **Seguridad:** requiere alguno de estos permisos: `news.crear`, `news.editar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `news.crear`, `news.editar`.
          */
         get: operations["borradores"];
         put?: never;
@@ -1008,7 +1052,7 @@ export interface paths {
         };
         /**
          * Obtener Noticias Local
-         * @description **Seguridad:** requiere alguno de estos permisos: `news.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `news.listar`.
          */
         get: operations["obtenerNoticiasLocal"];
         put?: never;
@@ -1028,18 +1072,18 @@ export interface paths {
         };
         /**
          * Obtener Noticia
-         * @description **Seguridad:** requiere alguno de estos permisos: `news.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `news.listar`.
          */
         get: operations["obtenerNoticia"];
         /**
          * Actualizar Noticia
-         * @description **Seguridad:** requiere alguno de estos permisos: `news.editar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `news.editar`.
          */
         put: operations["actualizarNoticia"];
         post?: never;
         /**
          * Eliminar Noticia
-         * @description **Seguridad:** requiere alguno de estos permisos: `news.eliminar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `news.eliminar`.
          */
         delete: operations["eliminarNoticia"];
         options?: never;
@@ -1057,13 +1101,13 @@ export interface paths {
         get?: never;
         /**
          * Publicar Noticia
-         * @description **Seguridad:** requiere alguno de estos permisos: `news.editar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `news.editar`.
          */
         put: operations["publicarNoticia"];
         post?: never;
         /**
          * Retirar Noticia
-         * @description **Seguridad:** requiere alguno de estos permisos: `news.editar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `news.editar`.
          */
         delete: operations["retirarNoticia"];
         options?: never;
@@ -1080,13 +1124,13 @@ export interface paths {
         };
         /**
          * Listar
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god también pasa).
          */
         get: operations["parametrosListar"];
         put?: never;
         /**
          * Crear
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god también pasa).
          */
         post: operations["parametrosCrear"];
         delete?: never;
@@ -1104,18 +1148,18 @@ export interface paths {
         };
         /**
          * Obtener
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god también pasa).
          */
         get: operations["obtener"];
         /**
          * Actualizar
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god también pasa).
          */
         put: operations["parametrosActualizar"];
         post?: never;
         /**
          * Eliminar
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.parametros` (el usuario god también pasa).
          */
         delete: operations["parametrosEliminar"];
         options?: never;
@@ -1132,13 +1176,13 @@ export interface paths {
         };
         /**
          * Listar
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.usuarios`, `admin.perfiles` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.usuarios`, `admin.perfiles` (el usuario god también pasa).
          */
         get: operations["perfilesListar"];
         put?: never;
         /**
          * Crear
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles`.
          */
         post: operations["perfilesCrear"];
         delete?: never;
@@ -1157,15 +1201,180 @@ export interface paths {
         get?: never;
         /**
          * Actualizar
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles`.
          */
         put: operations["perfilesActualizar"];
         post?: never;
         /**
          * Eliminar
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles`.
          */
         delete: operations["perfilesEliminar"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plataforma/ajustes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Ajustes
+         * @description **Seguridad:** solo usuario god.
+         */
+        get: operations["listarAjustes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plataforma/ajustes/{clave}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Guardar Ajuste
+         * @description **Seguridad:** solo usuario god.
+         */
+        put: operations["guardarAjuste"];
+        post?: never;
+        /**
+         * Restaurar Ajuste
+         * @description **Seguridad:** solo usuario god.
+         */
+        delete: operations["restaurarAjuste"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plataforma/auditoria": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Auditoria Plataforma
+         * @description **Seguridad:** solo usuario god.
+         */
+        get: operations["auditoriaPlataforma"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plataforma/aviso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aviso General */
+        get: operations["avisoGeneral"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plataforma/correo-prueba": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Probar Correo
+         * @description **Seguridad:** solo usuario god.
+         */
+        post: operations["probarCorreo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plataforma/parametros": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar Parametros Comunes
+         * @description **Seguridad:** solo usuario god.
+         */
+        get: operations["listarParametrosComunes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plataforma/parametros/{clave}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Guardar Parametro Comun
+         * @description **Seguridad:** solo usuario god.
+         */
+        put: operations["guardarParametroComun"];
+        post?: never;
+        /**
+         * Restaurar Parametro Comun
+         * @description **Seguridad:** solo usuario god.
+         */
+        delete: operations["restaurarParametroComun"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/plataforma/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resumen Plataforma
+         * @description **Seguridad:** solo usuario god.
+         */
+        get: operations["resumenPlataforma"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1180,13 +1389,13 @@ export interface paths {
         };
         /**
          * Listar Reservas
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.listar`.
          */
         get: operations["listarReservas"];
         put?: never;
         /**
          * Crear Reserva
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.crear` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.crear`.
          */
         post: operations["crearReserva"];
         delete?: never;
@@ -1204,7 +1413,7 @@ export interface paths {
         };
         /**
          * Obtener Reservas Por Fecha
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.listar`.
          */
         get: operations["obtenerReservasPorFecha"];
         put?: never;
@@ -1224,7 +1433,7 @@ export interface paths {
         };
         /**
          * Obtener Reservas Local
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.listar`.
          */
         get: operations["obtenerReservasLocal"];
         put?: never;
@@ -1244,7 +1453,7 @@ export interface paths {
         };
         /**
          * Pendientes
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.aprobar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.aprobar`.
          */
         get: operations["reservasPendientes"];
         put?: never;
@@ -1266,7 +1475,7 @@ export interface paths {
         put?: never;
         /**
          * Enviar Recordatorio Limpieza
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar`.
          */
         post: operations["enviarRecordatorioLimpieza"];
         delete?: never;
@@ -1284,7 +1493,7 @@ export interface paths {
         };
         /**
          * Obtener Reservas Usuario
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.listar`.
          */
         get: operations["obtenerReservasUsuario"];
         put?: never;
@@ -1304,18 +1513,18 @@ export interface paths {
         };
         /**
          * Obtener Reserva
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.listar`.
          */
         get: operations["obtenerReserva"];
         /**
          * Actualizar Reserva
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar`, `reservations.crear` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar`, `reservations.crear`.
          */
         put: operations["reservasActualizarReserva"];
         post?: never;
         /**
          * Cancelar Reserva
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.cancelar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.cancelar`.
          */
         delete: operations["cancelarReserva"];
         options?: never;
@@ -1334,7 +1543,7 @@ export interface paths {
         put?: never;
         /**
          * Aprobar
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.aprobar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.aprobar`.
          */
         post: operations["aprobar"];
         delete?: never;
@@ -1354,7 +1563,7 @@ export interface paths {
         put?: never;
         /**
          * Rechazar
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.aprobar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.aprobar`.
          */
         post: operations["rechazar"];
         delete?: never;
@@ -1372,13 +1581,13 @@ export interface paths {
         };
         /**
          * Listar
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.listar`, `reservations.crear` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.listar`, `reservations.crear`.
          */
         get: operations["diascomunesListar"];
         put?: never;
         /**
          * Crear
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar`.
          */
         post: operations["diascomunesCrear"];
         delete?: never;
@@ -1399,7 +1608,7 @@ export interface paths {
         post?: never;
         /**
          * Eliminar
-         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `reservations.editar`.
          */
         delete: operations["diascomunesEliminar"];
         options?: never;
@@ -1416,13 +1625,13 @@ export interface paths {
         };
         /**
          * Listar
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles` (el usuario god también pasa).
          */
         get: operations["rolesListar"];
         put?: never;
         /**
          * Crear
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles`.
          */
         post: operations["rolesCrear"];
         delete?: never;
@@ -1440,7 +1649,7 @@ export interface paths {
         };
         /**
          * Capacidades
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles` (el usuario god también pasa).
          */
         get: operations["capacidades"];
         put?: never;
@@ -1461,13 +1670,13 @@ export interface paths {
         get?: never;
         /**
          * Actualizar
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles`.
          */
         put: operations["rolesActualizar"];
         post?: never;
         /**
          * Eliminar
-         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `admin.perfiles`.
          */
         delete: operations["rolesEliminar"];
         options?: never;
@@ -1486,7 +1695,7 @@ export interface paths {
         put?: never;
         /**
          * Abonar A Socios
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         post: operations["abonarASocios"];
         delete?: never;
@@ -1504,12 +1713,12 @@ export interface paths {
         };
         /**
          * Aviso Deudas
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         get: operations["avisoDeudas"];
         /**
          * Fijar Aviso Deudas
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         put: operations["fijarAvisoDeudas"];
         post?: never;
@@ -1530,7 +1739,7 @@ export interface paths {
         put?: never;
         /**
          * Enviar Aviso Deudas
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         post: operations["enviarAvisoDeudas"];
         delete?: never;
@@ -1550,7 +1759,7 @@ export interface paths {
         put?: never;
         /**
          * Cargar A Socios
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         post: operations["cargarASocios"];
         delete?: never;
@@ -1574,7 +1783,7 @@ export interface paths {
         put?: never;
         /**
          * Crear Categoria
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         post: operations["crearCategoria"];
         delete?: never;
@@ -1593,7 +1802,7 @@ export interface paths {
         get?: never;
         /**
          * Actualizar Categoria
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         put: operations["actualizarCategoria"];
         post?: never;
@@ -1612,13 +1821,13 @@ export interface paths {
         };
         /**
          * Cuentas
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar`.
          */
         get: operations["cuentas"];
         put?: never;
         /**
          * Crear Cuenta
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         post: operations["crearCuenta"];
         delete?: never;
@@ -1637,7 +1846,7 @@ export interface paths {
         get?: never;
         /**
          * Actualizar Cuenta
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         put: operations["actualizarCuenta"];
         post?: never;
@@ -1656,12 +1865,12 @@ export interface paths {
         };
         /**
          * Cuota
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         get: operations["cuota"];
         /**
          * Fijar Cuota
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         put: operations["fijarCuota"];
         post?: never;
@@ -1680,7 +1889,7 @@ export interface paths {
         };
         /**
          * Exportar
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar`.
          */
         get: operations["exportar"];
         put?: never;
@@ -1700,13 +1909,13 @@ export interface paths {
         };
         /**
          * Gastos Fijos
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar`.
          */
         get: operations["gastosFijos"];
         put?: never;
         /**
          * Crear Gasto Fijo
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         post: operations["crearGastoFijo"];
         delete?: never;
@@ -1725,13 +1934,13 @@ export interface paths {
         get?: never;
         /**
          * Actualizar Gasto Fijo
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         put: operations["actualizarGastoFijo"];
         post?: never;
         /**
          * Borrar Gasto Fijo
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         delete: operations["borrarGastoFijo"];
         options?: never;
@@ -1828,13 +2037,13 @@ export interface paths {
         };
         /**
          * Movimientos
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar`.
          */
         get: operations["tesoreriaMovimientos"];
         put?: never;
         /**
          * Registrar
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         post: operations["registrar"];
         delete?: never;
@@ -1873,7 +2082,7 @@ export interface paths {
         get?: never;
         /**
          * Adjuntar
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         put: operations["adjuntar"];
         post?: never;
@@ -1894,7 +2103,7 @@ export interface paths {
         put?: never;
         /**
          * Anular
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         post: operations["tesoreriaAnular"];
         delete?: never;
@@ -1914,7 +2123,7 @@ export interface paths {
         put?: never;
         /**
          * Aprobar Gasto
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         post: operations["aprobarGasto"];
         delete?: never;
@@ -1934,7 +2143,7 @@ export interface paths {
         put?: never;
         /**
          * Rechazar Gasto
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         post: operations["rechazarGasto"];
         delete?: never;
@@ -1952,7 +2161,7 @@ export interface paths {
         };
         /**
          * Pagos Pendientes
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar`.
          */
         get: operations["pagosPendientes"];
         put?: never;
@@ -1974,7 +2183,7 @@ export interface paths {
         put?: never;
         /**
          * Descartar Pendiente
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         post: operations["descartarPendiente"];
         delete?: never;
@@ -1994,7 +2203,7 @@ export interface paths {
         put?: never;
         /**
          * Pagar Pendiente
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         post: operations["pagarPendiente"];
         delete?: never;
@@ -2012,7 +2221,7 @@ export interface paths {
         };
         /**
          * Resumen
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar`.
          */
         get: operations["resumen"];
         put?: never;
@@ -2032,7 +2241,7 @@ export interface paths {
         };
         /**
          * Socios
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar`.
          */
         get: operations["socios"];
         put?: never;
@@ -2052,7 +2261,7 @@ export interface paths {
         };
         /**
          * Socio
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.listar`.
          */
         get: operations["socio"];
         put?: never;
@@ -2073,7 +2282,7 @@ export interface paths {
         get?: never;
         /**
          * Fijar Exencion
-         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
          */
         put: operations["fijarExencion"];
         post?: never;
@@ -2092,13 +2301,13 @@ export interface paths {
         };
         /**
          * Listar Usuarios
-         * @description **Seguridad:** requiere alguno de estos permisos: `users.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `users.listar`.
          */
         get: operations["listarUsuarios"];
         put?: never;
         /**
          * Crear Usuario
-         * @description **Seguridad:** requiere alguno de estos permisos: `users.crear` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `users.crear`.
          */
         post: operations["crearUsuario"];
         delete?: never;
@@ -2140,18 +2349,18 @@ export interface paths {
         };
         /**
          * Obtener Usuario
-         * @description **Seguridad:** requiere alguno de estos permisos: `users.listar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `users.listar`.
          */
         get: operations["obtenerUsuario"];
         /**
          * Actualizar Usuario
-         * @description **Seguridad:** requiere alguno de estos permisos: `users.editar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `users.editar`.
          */
         put: operations["actualizarUsuario"];
         post?: never;
         /**
          * Eliminar Usuario
-         * @description **Seguridad:** requiere alguno de estos permisos: `users.eliminar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `users.eliminar`.
          */
         delete: operations["eliminarUsuario"];
         options?: never;
@@ -2170,7 +2379,7 @@ export interface paths {
         put?: never;
         /**
          * Reenviar Enlace
-         * @description **Seguridad:** requiere alguno de estos permisos: `users.crear`, `users.editar` (el usuario god pasa siempre).
+         * @description **Seguridad:** requiere alguno de estos permisos: `users.crear`, `users.editar`.
          */
         post: operations["reenviarEnlace"];
         delete?: never;
@@ -2225,9 +2434,40 @@ export interface components {
             /** Format: int32 */
             tamano?: number;
         };
+        AdministradorDto: {
+            nombre: string;
+            email: string;
+        };
+        AjusteDto: {
+            clave?: string;
+            seccion?: string;
+            descripcion?: string;
+            tipo?: string;
+            valor?: string;
+            valorDeFabrica?: string;
+            /** Format: int32 */
+            minimo?: number;
+            /** Format: int32 */
+            maximo?: number;
+            modificado?: boolean;
+        };
         ApiResponseAdjuntoResponse: {
             success: boolean;
             data?: components["schemas"]["AdjuntoResponse"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
+        ApiResponseAjusteDto: {
+            success: boolean;
+            data?: components["schemas"]["AjusteDto"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
+        ApiResponseAvisoGeneralDto: {
+            success: boolean;
+            data?: components["schemas"]["AvisoGeneralDto"];
             message: string;
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
@@ -2281,9 +2521,30 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseEstadoAdministradorDto: {
+            success: boolean;
+            data?: components["schemas"]["EstadoAdministradorDto"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseGastoFijoResponse: {
             success: boolean;
             data?: components["schemas"]["GastoFijoResponse"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
+        ApiResponseListAjusteDto: {
+            success: boolean;
+            data?: components["schemas"]["AjusteDto"][];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
+        ApiResponseListCambioPlataforma: {
+            success: boolean;
+            data?: components["schemas"]["CambioPlataforma"][];
             message: string;
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
@@ -2354,6 +2615,13 @@ export interface components {
         ApiResponseListPagoPendienteResponse: {
             success: boolean;
             data?: components["schemas"]["PagoPendienteResponse"][];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
+        ApiResponseListParametroComunDto: {
+            success: boolean;
+            data?: components["schemas"]["ParametroComunDto"][];
             message: string;
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
@@ -2528,6 +2796,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseParametroComunDto: {
+            success: boolean;
+            data?: components["schemas"]["ParametroComunDto"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseParametroDto: {
             success: boolean;
             data?: components["schemas"]["ParametroDto"];
@@ -2598,6 +2873,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseResumenPlataformaDto: {
+            success: boolean;
+            data?: components["schemas"]["ResumenPlataformaDto"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseResumenResponse: {
             success: boolean;
             data?: components["schemas"]["ResumenResponse"];
@@ -2650,9 +2932,24 @@ export interface components {
             /** Format: int32 */
             dia: number;
         };
+        AvisoGeneralDto: {
+            texto?: string;
+        };
         CambiarContrasenaRequest: {
             password_actual?: string;
             password_nueva?: string;
+        };
+        CambioPlataforma: {
+            /** Format: int32 */
+            id?: number;
+            fecha?: components["schemas"]["LocalDateTime"];
+            accion?: string;
+            ruta?: string;
+            /** Format: int32 */
+            localId?: number;
+            localNombre?: string;
+            antes?: string;
+            despues?: string;
         };
         CantidadRequest: {
             /** Format: int32 */
@@ -2782,6 +3079,7 @@ export interface components {
             idiomaPorDefecto?: string;
             moneda?: string;
             codigo: string;
+            administrador?: components["schemas"]["AdministradorDto"];
         };
         CreateNoticiaDto: {
             /** Format: int32 */
@@ -2881,6 +3179,11 @@ export interface components {
             /** Format: int32 */
             ninosAforo?: number;
         };
+        /** @enum {string} */
+        EstadoAdministrador: "SIN_ADMINISTRADOR" | "PENDIENTE" | "ACTIVO";
+        EstadoAdministradorDto: {
+            estado?: components["schemas"]["EstadoAdministrador"];
+        };
         ExencionRequest: {
             exento: boolean;
         };
@@ -2929,6 +3232,13 @@ export interface components {
             categoriaId?: number;
             /** Format: int32 */
             adjuntoId?: number;
+        };
+        GuardarAjusteDto: {
+            valor?: string;
+        };
+        GuardarParametroComunDto: {
+            valor?: string;
+            aplicarATodos?: boolean;
         };
         GuardarPerfilDto: {
             nombre?: string;
@@ -3194,6 +3504,14 @@ export interface components {
             cuentaId?: number;
             cuentaNombre?: string;
         };
+        ParametroComunDto: {
+            clave?: string;
+            valor?: string;
+            valorDeFabrica?: string;
+            modificado?: boolean;
+            tipo?: string;
+            tooltip?: string;
+        };
         ParametroDto: {
             clave?: string;
             valor?: string;
@@ -3371,6 +3689,15 @@ export interface components {
             /** Format: int32 */
             fallidos?: number;
         };
+        ResumenPlataformaDto: {
+            version?: string;
+            arrancadoEn?: components["schemas"]["LocalDateTime"];
+            migracion?: string;
+            /** Format: int64 */
+            tamanoBaseDatos?: number;
+            proveedoresOAuth?: string[];
+            locales?: components["schemas"]["UsoLocal"][];
+        };
         ResumenResponse: {
             /** Format: int32 */
             anio?: number;
@@ -3454,6 +3781,18 @@ export interface components {
             modo?: string;
             limiteBorrado?: components["schemas"]["LocalDateTime"];
             limiteEdicion?: components["schemas"]["LocalDateTime"];
+        };
+        UsoLocal: {
+            /** Format: int32 */
+            localId?: number;
+            codigo?: string;
+            nombre?: string;
+            activo?: boolean;
+            /** Format: int32 */
+            socios?: number;
+            administrador?: components["schemas"]["EstadoAdministrador"];
+            /** Format: int64 */
+            bytesAdjuntos?: number;
         };
         UsuarioResponseDto: {
             /** Format: int32 */
@@ -5119,6 +5458,166 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    estadoAdministrador: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseEstadoAdministradorDto"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    nombrarAdministrador: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdministradorDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseEstadoAdministradorDto"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    reactivarLocal: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseLocalResponseDto"];
                 };
             };
             /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
@@ -7644,6 +8143,493 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponseVoid"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    listarAjustes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListAjusteDto"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    guardarAjuste: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clave: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardarAjusteDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseAjusteDto"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    restaurarAjuste: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clave: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseAjusteDto"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    auditoriaPlataforma: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListCambioPlataforma"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    avisoGeneral: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseAvisoGeneralDto"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    probarCorreo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    listarParametrosComunes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListParametroComunDto"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    guardarParametroComun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clave: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuardarParametroComunDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseParametroComunDto"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    restaurarParametroComun: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                clave: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseParametroComunDto"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    resumenPlataforma: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseResumenPlataformaDto"];
                 };
             };
             /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
