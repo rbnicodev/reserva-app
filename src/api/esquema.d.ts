@@ -1115,6 +1115,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/notificaciones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Configuracion Notificaciones
+         * @description **Seguridad:** requiere estar autenticado.
+         */
+        get: operations["configuracionNotificaciones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notificaciones/dispositivo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Registrar Dispositivo
+         * @description **Seguridad:** requiere estar autenticado.
+         */
+        put: operations["registrarDispositivo"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notificaciones/dispositivo/baja": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Quitar Dispositivo
+         * @description **Seguridad:** requiere estar autenticado.
+         */
+        post: operations["quitarDispositivo"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/notificaciones/prueba": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Probar Notificacion
+         * @description **Seguridad:** requiere estar autenticado.
+         */
+        post: operations["probarNotificacion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/parametros": {
         parameters: {
             query?: never;
@@ -2521,6 +2601,13 @@ export interface components {
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
         };
+        ApiResponseConfiguracionPushDto: {
+            success: boolean;
+            data?: components["schemas"]["ConfiguracionPushDto"];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
         ApiResponseCuentaResponse: {
             success: boolean;
             data?: components["schemas"]["CuentaResponse"];
@@ -2678,6 +2765,13 @@ export interface components {
         ApiResponseListPlantillaTurnoResponse: {
             success: boolean;
             data?: components["schemas"]["PlantillaTurnoResponse"][];
+            message: string;
+            /** @description Solo en listados paginados (?page=&pageSize=) */
+            pagination?: components["schemas"]["Paginacion"];
+        };
+        ApiResponseListPreferenciaPushDto: {
+            success: boolean;
+            data?: components["schemas"]["PreferenciaPushDto"][];
             message: string;
             /** @description Solo en listados paginados (?page=&pageSize=) */
             pagination?: components["schemas"]["Paginacion"];
@@ -3064,6 +3158,10 @@ export interface components {
             /** Format: int32 */
             ultimoEnviados?: number;
         };
+        ConfiguracionPushDto: {
+            disponible?: boolean;
+            clavePublica?: string;
+        };
         CopiarMenuRequest: {
             /** Format: int32 */
             turnoOrigenId: number;
@@ -3213,6 +3311,15 @@ export interface components {
             ninosOcupados?: number;
             /** Format: int32 */
             ninosAforo?: number;
+        };
+        DispositivoPushDto: {
+            endpoint?: string;
+            p256dh?: string;
+            auth?: string;
+            silenciados?: components["schemas"]["TipoNotificacion"][];
+        };
+        EndpointPushDto: {
+            endpoint?: string;
         };
         /** @enum {string} */
         Estado: "SIN_MENSAJE" | "PROGRAMADO" | "VISIBLE" | "CADUCADO";
@@ -3624,6 +3731,10 @@ export interface components {
             precioMenuAdulto: number;
             precioMenuNino: number;
         };
+        PreferenciaPushDto: {
+            tipo?: components["schemas"]["TipoNotificacion"];
+            activa?: boolean;
+        };
         ProductoRequest: {
             nombre: string;
             unidad?: string;
@@ -3786,6 +3897,8 @@ export interface components {
             /** Format: int64 */
             gastosPendientes?: number;
         };
+        /** @enum {string} */
+        TipoNotificacion: "RESERVAS" | "TABLON" | "RESERVAS_POR_APROBAR" | "PAGOS_POR_REVISAR";
         TurnoMesaRequest: {
             nombre: string;
             fecha: components["schemas"]["LocalDate"];
@@ -7704,6 +7817,193 @@ export interface operations {
             };
             /** @description Sin permisos para la operación (SIN_PERMISOS) */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    configuracionNotificaciones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseConfiguracionPushDto"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    registrarDispositivo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispositivoPushDto"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseListPreferenciaPushDto"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    quitarDispositivo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EndpointPushDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    probarNotificacion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EndpointPushDto"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
                 headers: {
                     [name: string]: unknown;
                 };

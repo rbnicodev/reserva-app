@@ -12,6 +12,7 @@ import { Login } from './paginas/acceso/Login'
 import { CallbackOAuth, RecuperarContrasena, RestablecerContrasena } from './paginas/acceso/Recuperacion'
 import { Inicio } from './paginas/Inicio'
 import { Cuenta } from './paginas/Cuenta'
+import { Notificaciones } from './paginas/Notificaciones'
 import { MisDatos } from './paginas/MisDatos'
 import { Reservas } from './paginas/reservas/Reservas'
 import { Mesas } from './paginas/mesas/Mesas'
@@ -73,6 +74,7 @@ const router = createBrowserRouter([
       { index: true, element: <Inicio /> },
       { path: 'cuenta', element: <Cuenta /> },
       { path: 'cuenta/datos', element: <MisDatos /> },
+      { path: 'cuenta/notificaciones', element: <Notificaciones /> },
       { path: 'reservas', element: <Reservas /> },
       { path: 'mesas', element: <Mesas /> },
       { path: 'mesas/turno/:id', element: <Turno /> },
@@ -118,6 +120,11 @@ const router = createBrowserRouter([
     ],
   },
 ])
+
+// Al tocar una notificación con la app ya abierta (public/sw.js)
+navigator.serviceWorker?.addEventListener('message', (e) => {
+  if (e.data?.tipo === 'abrir') void router.navigate(e.data.ruta)
+})
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
