@@ -25,7 +25,7 @@ export function Cuenta() {
             {iniciales}
           </span>
           <div className="min-w-0">
-            <p className="truncate font-display text-xl font-semibold">{yo?.nombre ?? 'Socio'}</p>
+            <p className="truncate font-display text-xl font-semibold">{yo?.nombre ?? (yo?.es_god ? 'Administrador' : 'Socio')}</p>
             <p className="truncate text-[14px] text-tinta-500">{yo?.email}</p>
             {yo?.local_nombre && <p className="truncate text-[13px] font-semibold text-azafran-700">{yo.local_nombre}</p>}
           </div>
@@ -33,10 +33,12 @@ export function Cuenta() {
 
         {datosGuardados && <Aviso tipo="exito">Datos guardados.</Aviso>}
 
-        <Tarjeta className="overflow-hidden">
-          <FilaEnlace a="/cuenta/datos" icono={<IdCard className="size-5" aria-hidden />} titulo="Mis datos"
-            detalle="Nombre, teléfono, DNI, dirección" />
-        </Tarjeta>
+        {!yo?.es_god && (
+          <Tarjeta className="overflow-hidden">
+            <FilaEnlace a="/cuenta/datos" icono={<IdCard className="size-5" aria-hidden />} titulo="Mis datos"
+              detalle="Nombre, teléfono, DNI, dirección" />
+          </Tarjeta>
+        )}
 
         <CambiarContrasena />
 

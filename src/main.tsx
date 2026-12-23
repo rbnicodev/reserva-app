@@ -41,6 +41,13 @@ import { Asociacion } from './paginas/ajustes/Asociacion'
 import { Normas } from './paginas/ajustes/Normas'
 import { Roles } from './paginas/ajustes/Roles'
 import { Perfiles } from './paginas/ajustes/Perfiles'
+import { Plataforma } from './paginas/plataforma/Plataforma'
+import { Locales } from './paginas/plataforma/Locales'
+import { FichaLocal } from './paginas/plataforma/FichaLocal'
+import { EditarLocal, NuevoLocal } from './paginas/plataforma/FormularioLocal'
+import { NormasLocal, ValoresComunes } from './paginas/plataforma/NormasLocales'
+import { AjustesPlataforma } from './paginas/plataforma/AjustesPlataforma'
+import { Registro } from './paginas/plataforma/Registro'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -95,6 +102,16 @@ const router = createBrowserRouter([
       { path: 'ajustes/normas', element: <Normas /> },
       { path: 'ajustes/perfiles', element: <Perfiles /> },
       { path: 'ajustes/roles', element: <Roles /> },
+      // Administración de la plataforma: solo el god (ver ConSesion)
+      { path: 'plataforma', element: <Plataforma /> },
+      { path: 'plataforma/locales', element: <Locales /> },
+      { path: 'plataforma/locales/nuevo', element: <NuevoLocal /> },
+      { path: 'plataforma/locales/:id', element: <FichaLocal /> },
+      { path: 'plataforma/locales/:id/editar', element: <EditarLocal /> },
+      { path: 'plataforma/locales/:id/normas', element: <NormasLocal /> },
+      { path: 'plataforma/ajustes', element: <AjustesPlataforma /> },
+      { path: 'plataforma/valores', element: <ValoresComunes /> },
+      { path: 'plataforma/registro', element: <Registro /> },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },
