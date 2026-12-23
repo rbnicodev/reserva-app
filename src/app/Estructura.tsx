@@ -6,6 +6,7 @@ import { Boton } from '../componentes/ui'
 import { Logo } from '../componentes/marca'
 import { MODULOS } from './modulos'
 import { AvisoGeneral } from '../componentes/AvisoGeneral'
+import { AvisoVersion } from '../componentes/AvisoVersion'
 import { AVISO_DEMO_CADUCADA, ES_DEMO, demoCaducada, olvidarDemo } from '../lib/demo'
 
 /** Exige sesión: sin ella manda al login recordando a dónde se iba. */
@@ -80,6 +81,7 @@ function EstructuraApp() {
     <div className={`min-h-dvh ${ES_DEMO ? 'pb-[calc(6rem+env(safe-area-inset-bottom))]' : 'pb-[calc(4.5rem+env(safe-area-inset-bottom))]'}`}>
       <AvisoGeneral />
       <Outlet />
+      <AvisoVersion />
       <nav
         aria-label="Secciones"
         className="fixed inset-x-0 bottom-0 z-40 border-t border-tinta-900/8 bg-papel-50/90 pb-seguro backdrop-blur-xl"

@@ -164,7 +164,7 @@ export function EditorReserva({ turnoId, menu, modo, reserva, usuarioId, paraQui
       )}
 
       {/* Barra fija con el total, encima de la barra de pestañas */}
-      <div className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-tinta-900/8 bg-papel-50/95 backdrop-blur-xl">
+      <div className="barra-accion fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 border-t border-tinta-900/8 bg-papel-50/95 backdrop-blur-xl">
         <div className="mx-auto flex max-w-lg items-center gap-3 px-5 py-3">
           <button type="button" onClick={alCancelar} className="min-h-12 px-2 text-[15px] font-semibold text-tinta-500">
             Cancelar
