@@ -42,7 +42,7 @@ const TEXTOS: Record<string, Texto> = {
     titulo: 'Avisos automáticos', ayuda: 'Emails de deudas y de limpieza en todos los locales. Los que tocaran con esto apagado pueden no enviarse después.',
   },
   'aljawas.avisos.hora': {
-    titulo: 'Hora de envío', ayuda: 'Hora del servidor.', valores: Array.from({ length: 24 }, (_, i) => i),
+    titulo: 'Hora de envío', ayuda: 'En hora peninsular.', valores: Array.from({ length: 24 }, (_, i) => i),
     mostrar: (n) => `${String(n).padStart(2, '0')}:00`,
   },
   'aljawas.adjuntos.max-bytes': {
