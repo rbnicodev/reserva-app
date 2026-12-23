@@ -69,6 +69,13 @@ export function useActivarLocal(id: number) {
   })
 }
 
+export function useAdministradores(id: number) {
+  return useQuery({
+    queryKey: [CLAVE, 'administradores', id],
+    queryFn: () => pedir(api.GET('/api/locales/{id}/administrador', { params: { path: { id } } })),
+  })
+}
+
 export function useNombrarAdministrador(id: number) {
   const refrescar = useRefrescar()
   return useMutation({
