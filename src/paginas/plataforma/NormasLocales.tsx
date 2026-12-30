@@ -12,6 +12,12 @@ const AVISO_DEUDAS: Norma = {
   valores: [...Array.from({ length: 29 }, (_, i) => i), 31], maximo: 31,
   mostrar: (n) => (n === 0 ? 'No se envía' : n >= 31 ? 'Último día' : `Día ${n}`),
 }
+const DIA_CUOTA: Norma = {
+  clave: 'tesoreria.dia_carga_cuota', titulo: 'Día en que se carga la cuota',
+  ayuda: 'Del mes anterior, para quien la paga por adelantado, o el día 1 de su mes.',
+  valores: [...Array.from({ length: 28 }, (_, i) => i + 1), 31, 0], maximo: 31,
+  mostrar: (n) => (n === 0 ? 'Día 1 de su mes' : n >= 31 ? 'Último día' : `Día ${n}`),
+}
 const CUOTA: Norma = {
   clave: 'tesoreria.cuota_mensual', titulo: 'Cuota mensual', ayuda: 'Solo para locales nuevos; después la decide cada uno.',
   valores: Array.from({ length: 101 }, (_, i) => i), maximo: 100,
@@ -19,7 +25,7 @@ const CUOTA: Norma = {
 }
 /** Nombre corto de una norma, para el registro de cambios. */
 export const tituloNorma = (clave: string) =>
-  [...GRUPOS.flatMap((g) => g.normas), AVISO_DEUDAS, CUOTA].find((n) => n.clave === clave)?.titulo
+  [...GRUPOS.flatMap((g) => g.normas), AVISO_DEUDAS, DIA_CUOTA, CUOTA].find((n) => n.clave === clave)?.titulo
 
 const conTesoreria = (normas: Norma[]): GrupoNormas[] => [...GRUPOS, { titulo: 'Tesorería', normas }]
 
@@ -31,7 +37,7 @@ export function NormasLocal() {
   const guardar = useGuardarNormasLocal(id)
   if (!consulta.data) return <><Cabecera titulo="Normas" volver /><SinDatos consulta={consulta} /></>
   return (
-    <EditorNormas titulo="Normas" grupos={conTesoreria([AVISO_DEUDAS])} parametros={consulta.data} guardando={guardar.isPending}
+    <EditorNormas titulo="Normas" grupos={conTesoreria([AVISO_DEUDAS, DIA_CUOTA])} parametros={consulta.data} guardando={guardar.isPending}
       error={guardar.error} alGuardar={(cambios, alTerminar) => guardar.mutate(cambios, { onSuccess: alTerminar })}
       intro={<p className="px-1 text-[14px] leading-snug text-tinta-600">Solo de <b>{local?.nombre ?? 'este local'}</b>. Su junta también puede cambiarlas.</p>} />
   )
@@ -53,7 +59,7 @@ export function ValoresComunes() {
 
   return (
     <>
-      <EditorNormas titulo="Normas comunes" grupos={conTesoreria([AVISO_DEUDAS, CUOTA])} parametros={consulta.data}
+      <EditorNormas titulo="Normas comunes" grupos={conTesoreria([AVISO_DEUDAS, DIA_CUOTA, CUOTA])} parametros={consulta.data}
         guardando={guardar.isPending} error={guardar.error}
         alGuardar={(cambios, alTerminar) => { guardar.reset(); setPendiente({ cambios, alTerminar }) }}
         intro={<p className="px-1 text-[14px] leading-snug text-tinta-600">Con estas normas empieza cada local nuevo. Después, su junta puede cambiarlas.</p>} />

@@ -1988,6 +1988,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/tesoreria/cuota/dia-carga": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Fijar Dia Cuota
+         * @description **Seguridad:** requiere alguno de estos permisos: `payments.procesar`.
+         */
+        put: operations["fijarDiaCuota"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/tesoreria/exportar": {
         parameters: {
             query?: never;
@@ -3269,6 +3289,10 @@ export interface components {
             mes?: string;
             /** Format: int64 */
             cargadas?: number;
+            /** Format: int32 */
+            diaCarga?: number;
+            /** Format: int64 */
+            adelantadas?: number;
         };
         DatosAsociacionDto: {
             nombre?: string;
@@ -3306,6 +3330,10 @@ export interface components {
             localId?: number;
             fecha?: components["schemas"]["LocalDate"];
             titulo?: string;
+        };
+        DiaCuotaRequest: {
+            /** Format: int32 */
+            dia: number;
         };
         DisponibilidadTurnoResponse: {
             /** Format: int64 */
@@ -10923,6 +10951,68 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CuotaRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponseCuotaResponse"];
+                };
+            };
+            /** @description Petición inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description No autenticado: falta el token o no es válido (NO_AUTENTICADO) */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Sin permisos para la operación (SIN_PERMISOS) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+            /** @description Error. El campo error trae el código estable (ver docs/API.md) */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RespuestaError"];
+                };
+            };
+        };
+    };
+    fijarDiaCuota: {
+        parameters: {
+            query?: {
+                localId?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DiaCuotaRequest"];
             };
         };
         responses: {

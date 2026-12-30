@@ -286,6 +286,14 @@ export function useFijarCuota() {
   })
 }
 
+export function useFijarDiaCuota() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: (dia: number) => pedir(api.PUT('/api/tesoreria/cuota/dia-carga', { body: { dia } })),
+    onSuccess: (datos) => qc.setQueryData([CLAVE, 'cuota'], datos),
+  })
+}
+
 export function useExencion() {
   const invalidar = useInvalidar()
   return useMutation({
