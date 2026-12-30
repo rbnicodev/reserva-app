@@ -145,9 +145,10 @@ export function Contador({ norma, valor, cambiada, alCambiar }: {
 }) {
   const boton = `grid size-11 place-items-center rounded-full bg-papel-200/80 active:bg-papel-200 disabled:opacity-30`
   const lista = norma.valores
-  // Con lista, se salta al valor anterior o siguiente aunque el guardado no esté en ella
-  const menos = lista ? [...lista].reverse().find((x) => x < valor) : valor - 1
-  const mas = lista ? lista.find((x) => x > valor) : valor + 1
+  // Con lista se sigue su orden; si el guardado no está en ella, se salta al valor más cercano
+  const i = lista?.indexOf(valor) ?? -1
+  const menos = !lista ? valor - 1 : i >= 0 ? lista[i - 1] : [...lista].reverse().find((x) => x < valor)
+  const mas = !lista ? valor + 1 : i >= 0 ? lista[i + 1] : lista.find((x) => x > valor)
   return (
     <div className="flex items-center gap-3 px-4 py-3.5">
       <div className="min-w-0 flex-1">

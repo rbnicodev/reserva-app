@@ -10,7 +10,7 @@ import { Aviso, Boton, Campo, Tarjeta } from '../../componentes/ui'
 import { euros } from '../../lib/dinero'
 import { nombreMes } from '../../lib/fechas'
 import {
-  useAvisoDeudas, useBorrarGastoFijo, useCategorias, useGastosFijos, useGuardarGastoFijo, useSocios, useCuentas, useCuota, useFijarAvisoDeudas, useFijarCuota, useGuardarCategoria, useGuardarCuenta,
+  useAvisoDeudas, useBorrarGastoFijo, useCategorias, useGastosFijos, useGuardarGastoFijo, useSocios, useCuentas, useCuota, useFijarAvisoDeudas, useFijarCuota, useFijarDiaCuota, useGuardarCategoria, useGuardarCuenta,
   type Categoria, type Cuenta, type GastoFijo,
 } from './api'
 import { CampoImporte, Etiqueta, leerImporte, Seccion, Selector, textoImporte } from './comun'
@@ -107,15 +107,18 @@ function siguienteMes(mes: string) {
 function Cuota() {
   const { data: estado } = useCuota()
   const actual = estado?.importe ?? 0
+  // Con un cambio programado se parte de él, para poder rectificarlo
+  const programado = estado?.proximoImporte ?? actual
   const [importe, setImporte] = useState<string>()
   const [desdeYa, setDesdeYa] = useState(false)
   const fijar = useFijarCuota()
-  const texto = importe ?? textoImporte(actual)
+  const texto = importe ?? textoImporte(programado)
   const nuevo = texto.trim() === '' || texto.trim() === '0' ? 0 : leerImporte(texto)
-  const cambiado = nuevo !== undefined && nuevo !== actual
+  const cambiado = nuevo !== undefined && (nuevo !== programado || (importe !== undefined && nuevo !== actual))
   const mes = estado?.mes ?? new Date().toISOString().slice(0, 7)
   const proximo = siguienteMes(mes)
   const cargadas = estado?.cargadas ?? 0
+  const adelantadas = estado?.adelantadas ?? 0
 
   return (
     <Seccion titulo="Cuota mensual">
@@ -132,7 +135,10 @@ function Cuota() {
                 ? <><b>{euros(actual)}</b>, cargada a {cargadas} {cargadas === 1 ? 'socio' : 'socios'}</>
                 : 'no hay'}
             </li>
-            {estado.desde && (
+            {adelantadas > 0 && (
+              <li>La de {mesEnTexto(proximo)} ya está cargada a {adelantadas} {adelantadas === 1 ? 'socio' : 'socios'}</li>
+            )}
+            {estado.desde && programado !== actual && (
               <li>
                 Desde {mesEnTexto(estado.desde)}: <b>{estado.proximoImporte ? euros(estado.proximoImporte) : 'sin cuota'}</b>
               </li>
@@ -160,6 +166,9 @@ function Cuota() {
                       : `Se anulan las ${cargadas} cuotas de ${mesEnTexto(mes)} ya cargadas.`
                     : `Se carga esta noche a quien no tenga la de ${mesEnTexto(mes)}.`
                   : `${mesEnTexto(mes)[0].toUpperCase() + mesEnTexto(mes).slice(1)} se queda como está.`}
+                {adelantadas > 0 && (nuevo
+                  ? ` Las de ${mesEnTexto(proximo)} ya cargadas pasan a ${euros(nuevo)}.`
+                  : ` Las de ${mesEnTexto(proximo)} ya cargadas se anulan.`)}
               </p>
             </div>
             <Boton className="w-full" cargando={fijar.isPending}
@@ -170,7 +179,61 @@ function Cuota() {
           </>
         )}
       </Tarjeta>
+      {estado && actual + (estado.proximoImporte ?? 0) > 0 && (
+        <DiaCuota actual={estado.diaCarga ?? 0} proximo={mesEnTexto(proximo)} mes={mesEnTexto(mes)} />
+      )}
     </Seccion>
+  )
+}
+
+/** De 1 a 28 existen todos los meses; después, «último día» (31). */
+const DIAS = [...Array.from({ length: 28 }, (_, i) => i + 1), 31]
+
+/** Botones − / + para elegir un día entre `dias`, en ese orden. */
+function PasoDia({ dias, valor, alCambiar, texto, cambiado }: {
+  dias: number[]; valor: number; alCambiar: (dia: number) => void; texto: string; cambiado: boolean
+}) {
+  // Un 29 o un 30 (puestos fuera de aquí) se tratan como el 28
+  const i = dias.indexOf(valor === 29 || valor === 30 ? 28 : valor)
+  const boton = 'grid size-11 shrink-0 place-items-center rounded-full bg-papel-200/80 active:bg-papel-200 disabled:opacity-30'
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <button type="button" className={boton} aria-label="Día anterior" disabled={i <= 0} onClick={() => alCambiar(dias[i - 1])}>
+        <Minus className="size-4" aria-hidden />
+      </button>
+      <span className={`text-center font-display text-[22px] font-semibold ${cambiado ? 'text-azafran-700' : ''}`} aria-live="polite">
+        {texto}
+      </span>
+      <button type="button" className={boton} aria-label="Día siguiente" disabled={i >= dias.length - 1} onClick={() => alCambiar(dias[i + 1])}>
+        <Plus className="size-4" aria-hidden />
+      </button>
+    </div>
+  )
+}
+
+/** Desde qué día del mes anterior se carga la cuota, para quien paga a final de mes el mes siguiente. */
+function DiaCuota({ actual, proximo, mes }: { actual: number; proximo: string; mes: string }) {
+  const fijar = useFijarDiaCuota()
+  const [dia, setDia] = useState<number>()
+  const valor = dia ?? actual
+  const cuando = valor <= 0 ? `el 1 de ${proximo}` : valor >= 31 ? `el último día de ${mes}` : `el ${valor} de ${mes}`
+  return (
+    <Tarjeta className="mt-3 space-y-4 p-5">
+      <div>
+        <p className="font-semibold">Día en que se carga</p>
+        <p className="mt-1 text-[14px] leading-snug text-tinta-600">
+          La cuota de {proximo} se carga {cuando}. No se reclama en el aviso de deudas hasta que empieza su mes.
+        </p>
+      </div>
+      {fijar.error && <Aviso>{(fijar.error as ErrorApi).message}</Aviso>}
+      <PasoDia dias={[...DIAS, 0]} valor={valor} alCambiar={setDia} cambiado={valor !== actual}
+        texto={valor <= 0 ? 'El día 1 de su mes' : valor >= 31 ? 'Último día del mes anterior' : `Día ${valor} del mes anterior`} />
+      {valor !== actual && (
+        <Boton bloque cargando={fijar.isPending} onClick={() => fijar.mutate(valor, { onSuccess: () => setDia(undefined) })}>
+          Guardar día
+        </Boton>
+      )}
+    </Tarjeta>
   )
 }
 
@@ -182,10 +245,6 @@ function DiaAvisoDeudas() {
   const [dia, setDia] = useState<number>()
   const actual = data?.dia ?? 0
   const valor = dia ?? actual
-  const boton = 'grid size-11 place-items-center rounded-full bg-papel-200/80 active:bg-papel-200 disabled:opacity-30'
-  // De 1 a 28 existen todos los meses; después, «último día» (31)
-  const menos = valor >= 31 ? 28 : valor - 1
-  const mas = valor >= 28 ? 31 : valor + 1
   return (
     <Seccion titulo="Aviso de deudas">
       <Tarjeta className="space-y-4 p-5">
@@ -193,17 +252,7 @@ function DiaAvisoDeudas() {
           Ese día de cada mes se envía un email a cada socio que debe dinero con lo que tiene pendiente.
         </p>
         {fijar.error && <Aviso>{(fijar.error as ErrorApi).message}</Aviso>}
-        <div className="flex items-center justify-between gap-3">
-          <button type="button" className={boton} aria-label="Día anterior" disabled={valor <= 0} onClick={() => setDia(menos)}>
-            <Minus className="size-4" aria-hidden />
-          </button>
-          <span className={`font-display text-[22px] font-semibold ${valor !== actual ? 'text-azafran-700' : ''}`} aria-live="polite">
-            {textoDia(valor)}
-          </span>
-          <button type="button" className={boton} aria-label="Día siguiente" disabled={valor >= 31} onClick={() => setDia(mas)}>
-            <Plus className="size-4" aria-hidden />
-          </button>
-        </div>
+        <PasoDia dias={[0, ...DIAS]} valor={valor} alCambiar={setDia} texto={textoDia(valor)} cambiado={valor !== actual} />
         {valor !== actual && (
           <Boton bloque cargando={fijar.isPending} onClick={() => fijar.mutate(valor, { onSuccess: () => setDia(undefined) })}>
             Guardar
